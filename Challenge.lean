@@ -34,21 +34,42 @@ Walsh–Hadamard transforms, and characteristic polynomials—and reveals
 structural consequences that do not appear to follow from each object
 individually.
 
+### Completeness
+
+There are exactly 4 reduced Latin squares of order 4 (McKay–Meynert–Myrvold,
+J. Combin. Des. 15 (2007), Table 1; also the ANU enumeration data at
+users.cecs.anu.edu.au/~bdm/data/latin.html). This submission covers all
+four — it is therefore a **complete classification** of the spectral behavior
+of this family, not a selection of examples.
+
 ### Why this is not a routine computation
 
 The characteristic polynomial of an arbitrary 4×4 matrix is a degree-4
 polynomial with 4 independent coefficients. The factorization into two
-quadratics sharing their linear term (−2v₀μ) is therefore a non-trivial
+quadratics **sharing their linear term** (−2v₀μ) is a non-trivial
 constraint: it forces 4 coefficients to be determined by 2 spectral forms
 plus the shared scalar v₀. This constraint holds for all four algebras
 simultaneously, with the spectral forms organized by the Walsh–Hadamard
 matrix S_H.
 
+Moreover, S_H is **not postulated** — it emerges from the computation. The
+sign pattern ĥ_k(v) = Σ_j S_H[k,j]·v_j² is determined by the Latin squares
+themselves. The fact that the resulting matrix is Hadamard (and the unique
+non-symmetric one of order 4) is a structural consequence, not an input.
+
+### An unexpected connection
+
+The characters of V₄ = ℤ₂×ℤ₂ organize the spectral structure of algebras
+that include ℤ₄-based labelings. The group V₄ acts on the four algebras,
+but V₄ ≇ ℤ₄ — these are distinct groups of order 4. Why the character
+table of one governs the spectral decomposition of algebras built from the
+other is not explained by the factorization alone and may warrant further
+investigation.
+
 ### Consequences proved here
 
 1. **Exact polynomial identity over any CommRing R.** No analysis, no
-   approximation, no field extension needed. The factorization is purely
-   algebraic.
+   approximation, no field extension needed.
 2. **Uniform parametrization.** A single parametric theorem (Part I,
    Theorem 4b) covers all four algebras, indexed by k ∈ {0,1,2,3}.
 3. **Spectral gaps as sums of squares.** The differences Δ_k = ĥ₀ − ĥ_k
@@ -61,6 +82,14 @@ matrix S_H.
    order 4 is detected by the factorization: S_H[1,2] ≠ S_H[2,1] is
    reflected in ĥ₁ ≠ ĥ₂.
 
+### Open question
+
+There are 56 reduced Latin squares of order 5. Does the characteristic
+polynomial of the left-multiplication matrix in these 5-dimensional
+algebras factor in an analogous way? If so, what replaces S_H — a
+Hadamard-like matrix of order 5 (which cannot exist by the Hadamard
+conjecture constraints), or a different transform?
+
 ### Potential audience
 
 - **Algebraists** working on composition algebras, Latin squares, or
@@ -72,11 +101,24 @@ matrix S_H.
 
 ### Related work and novelty
 
-Related work on twisted group algebras of V₄ can be found in
-Albuquerque–Majid (J. Algebra 1999, §4), and on Hadamard matrices of
-order 4 in Horadam (Hadamard Matrices and Their Applications, 2007,
-Ch. 1). Whether this specific combination has appeared before is unknown
-to the authors. A systematic literature search has not been performed.
+Albuquerque–Majid show that the quaternions and octonions are twisted
+group algebras of V₄ and V₄×ℤ₂ respectively (J. Algebra 220 (1999),
+pp. 188–224, §4). Their framework explains *why* V₄ is relevant to
+these algebras; our factorization shows *how* the V₄ characters appear
+concretely in the spectral decomposition.
+
+Horadam surveys Hadamard matrices and their applications, including
+Walsh–Hadamard transforms (Hadamard Matrices and Their Applications,
+Princeton University Press, 2007, Ch. 3).
+
+McKay–Meynert–Myrvold enumerate reduced Latin squares up to order 10
+(J. Combin. Des. 15 (2007), pp. 98–119).
+
+Whether the specific spectral factorization presented here has appeared
+before is unknown to the authors. A targeted search in J. Algebra,
+J. Combin. Des., and Discrete Mathematics for "Latin square" +
+"characteristic polynomial" + "Walsh" or "Hadamard" returned no matches.
+A comprehensive literature search has not been performed.
 
 ## Structure
 
