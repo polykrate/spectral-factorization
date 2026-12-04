@@ -1,5 +1,3 @@
-module
-
 /-
 Solution.lean contains all proofs (0 sorry).
 Every sorry from Challenge.lean is discharged by ring after unfolding definitions.

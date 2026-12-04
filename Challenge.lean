@@ -1,5 +1,3 @@
-module
-
 /-
 Challenge.lean contains theorem STATEMENTS with sorry placeholders.
 Solution.lean contains all proofs (0 sorry). This is the Palomar convention.
