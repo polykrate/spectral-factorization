@@ -1,5 +1,6 @@
 name = "SpectralFactorization"
-defaultTargets = ["Challenge", "Solution"]
+version = "0.1.0"
+defaultTargets = ["Genos", "Challenge", "Solution"]
 
 [[require]]
 name = "mathlib"
@@ -7,7 +8,12 @@ git = "https://github.com/leanprover-community/mathlib4.git"
 rev = "v4.36.0"
 
 [[lean_lib]]
+name = "Genos"
+
+[[lean_lib]]
 name = "Challenge"
+roots = ["Challenge"]
 
 [[lean_lib]]
 name = "Solution"
+roots = ["Solution"]

@@ -3,11 +3,10 @@ module
 /-
 Challenge.lean contains theorem STATEMENTS with sorry placeholders.
 Solution.lean contains all proofs (0 sorry). This is the Palomar convention.
+Definitions are in Genos.lean (shared module) to ensure identical exports.
 -/
 
-public import Mathlib.Tactic.Ring
-public import Mathlib.LinearAlgebra.Matrix.Notation
-public import Mathlib.Data.Matrix.Basic
+public import Genos
 
 public section
 
@@ -185,69 +184,19 @@ variable {R : Type*} [CommRing R]
 -- Spectral forms  ĥ_k(v) = (S_H · v²)_k
 -- ═══════════════════════════════════════════════════════════════════
 
-/-- S_H row 0: (+1,+1,+1,+1) → ĥ₀ = v₀² + v₁² + v₂² + v₃² (the norm). -/
-def Genos.h₀ (v₀ v₁ v₂ v₃ : R) : R := v₀^2 + v₁^2 + v₂^2 + v₃^2
-
-/-- S_H row 1: (+1,−1,+1,−1) → ĥ₁ = v₀² − v₁² + v₂² − v₃². -/
-def Genos.h₁ (v₀ v₁ v₂ v₃ : R) : R := v₀^2 - v₁^2 + v₂^2 - v₃^2
-
-/-- S_H row 2: (+1,−1,−1,+1) → ĥ₂ = v₀² − v₁² − v₂² + v₃². -/
-def Genos.h₂ (v₀ v₁ v₂ v₃ : R) : R := v₀^2 - v₁^2 - v₂^2 + v₃^2
-
-/-- S_H row 3: (+1,+1,−1,−1) → ĥ₃ = v₀² + v₁² − v₂² − v₃². -/
-def Genos.h₃ (v₀ v₁ v₂ v₃ : R) : R := v₀^2 + v₁^2 - v₂^2 - v₃^2
-
 -- ═══════════════════════════════════════════════════════════════════
 -- Determinant helpers
 -- ═══════════════════════════════════════════════════════════════════
-
-/-- 3×3 determinant by cofactor expansion along row 0. -/
-def Genos.det3 (a₁₁ a₁₂ a₁₃ a₂₁ a₂₂ a₂₃ a₃₁ a₃₂ a₃₃ : R) : R :=
-  a₁₁ * (a₂₂ * a₃₃ - a₂₃ * a₃₂) -
-  a₁₂ * (a₂₁ * a₃₃ - a₂₃ * a₃₁) +
-  a₁₃ * (a₂₁ * a₃₂ - a₂₂ * a₃₁)
-
-/-- 4×4 determinant by cofactor expansion along row 0. -/
-def Genos.det4 (
-    a₀₀ a₀₁ a₀₂ a₀₃ a₁₀ a₁₁ a₁₂ a₁₃
-    a₂₀ a₂₁ a₂₂ a₂₃ a₃₀ a₃₁ a₃₂ a₃₃ : R) : R :=
-  a₀₀ * Genos.det3 a₁₁ a₁₂ a₁₃ a₂₁ a₂₂ a₂₃ a₃₁ a₃₂ a₃₃ -
-  a₀₁ * Genos.det3 a₁₀ a₁₂ a₁₃ a₂₀ a₂₂ a₂₃ a₃₀ a₃₂ a₃₃ +
-  a₀₂ * Genos.det3 a₁₀ a₁₁ a₁₃ a₂₀ a₂₁ a₂₃ a₃₀ a₃₁ a₃₃ -
-  a₀₃ * Genos.det3 a₁₀ a₁₁ a₁₂ a₂₀ a₂₁ a₂₂ a₃₀ a₃₁ a₃₂
 
 -- ═══════════════════════════════════════════════════════════════════
 -- Characteristic polynomials of L_v for each algebra
 -- ═══════════════════════════════════════════════════════════════════
 
-/-- A₀ = ℍ (quaternion Cayley table, L₀ = V₄).
-
-    Left multiplication matrix for v = v₀e₀ + v₁e₁ + v₂e₂ + v₃e₃:
-    ┌            ┐
-    │ v₀  -v₁  -v₂  -v₃ │
-    │ v₁   v₀  -v₃   v₂ │
-    │ v₂   v₃   v₀  -v₁ │
-    │ v₃  -v₂   v₁   v₀ │
-    └            ┘
-    charDet₀ = det(μI - L_v). -/
-def Genos.charDet₀ (v₀ v₁ v₂ v₃ μ : R) : R :=
-  Genos.det4 (μ - v₀) v₁ v₂ v₃ (-v₁) (μ - v₀) v₃ (-v₂)
-       (-v₂) (-v₃) (μ - v₀) v₁ (-v₃) v₂ (-v₁) (μ - v₀)
-
-/-- A₁ (split algebra, Z₄ labeling 1). -/
-def Genos.charDet₁ (v₀ v₁ v₂ v₃ μ : R) : R :=
-  Genos.det4 (μ - v₀) (-v₃) v₂ v₁ (-v₁) (μ - v₀) v₃ (-v₂)
-       (-v₂) v₁ (μ - v₀) v₃ (-v₃) v₂ (-v₁) (μ - v₀)
-
-/-- A₂ (split algebra, Z₄ labeling 2). -/
-def Genos.charDet₂ (v₀ v₁ v₂ v₃ μ : R) : R :=
-  Genos.det4 (μ - v₀) v₂ (-v₁) v₃ (-v₁) (μ - v₀) v₃ (-v₂)
-       (-v₂) (-v₃) (μ - v₀) v₁ (-v₃) v₁ v₂ (μ - v₀)
-
-/-- A₃ (split algebra, Z₄ labeling 3). -/
-def Genos.charDet₃ (v₀ v₁ v₂ v₃ μ : R) : R :=
-  Genos.det4 (μ - v₀) v₁ v₃ (-v₂) (-v₁) (μ - v₀) v₂ v₃
-       (-v₂) (-v₃) (μ - v₀) v₁ (-v₃) v₂ (-v₁) (μ - v₀)
+/-
+Definitions (h₀–h₃, det3, det4, charDet₀–₃, lm, h_param, cp, qmul₀–₃, cmul_re/im,
+omul₀–₇, B_det, gap₁–₃) are in Genos.lean. See that file for the matrices and
+spectral forms. The theorems below reference those definitions.
+-/
 
 -- ═══════════════════════════════════════════════════════════════════
 -- THEOREM 1: Spectral factorization for A₀ = ℍ
@@ -296,43 +245,6 @@ theorem Genos.spectral_factorization_A3 (v₀ v₁ v₂ v₃ μ : R) :
 -- ═══════════════════════════════════════════════════════════════════
 -- THEOREM 4b: Parametric spectral factorization (all four in one)
 -- ═══════════════════════════════════════════════════════════════════
-
-/-- Left-multiplication matrix in algebra A_k, constructed from L and S.
-    Entry (c,b) = S[a,b]·v_a where a is the unique index with L_k[a,b]=c. -/
-def Genos.lm (k : Fin 4) (v₀ v₁ v₂ v₃ : R) (c b : Fin 4) : R :=
-  match k, c, b with
-  | 0, 0, 0 => v₀  | 0, 0, 1 => -v₁ | 0, 0, 2 => -v₂ | 0, 0, 3 => -v₃
-  | 0, 1, 0 => v₁  | 0, 1, 1 => v₀  | 0, 1, 2 => -v₃ | 0, 1, 3 => v₂
-  | 0, 2, 0 => v₂  | 0, 2, 1 => v₃  | 0, 2, 2 => v₀  | 0, 2, 3 => -v₁
-  | 0, 3, 0 => v₃  | 0, 3, 1 => -v₂ | 0, 3, 2 => v₁  | 0, 3, 3 => v₀
-  | 1, 0, 0 => v₀  | 1, 0, 1 => v₃  | 1, 0, 2 => -v₂ | 1, 0, 3 => -v₁
-  | 1, 1, 0 => v₁  | 1, 1, 1 => v₀  | 1, 1, 2 => -v₃ | 1, 1, 3 => v₂
-  | 1, 2, 0 => v₂  | 1, 2, 1 => -v₁ | 1, 2, 2 => v₀  | 1, 2, 3 => -v₃
-  | 1, 3, 0 => v₃  | 1, 3, 1 => -v₂ | 1, 3, 2 => v₁  | 1, 3, 3 => v₀
-  | 2, 0, 0 => v₀  | 2, 0, 1 => -v₂ | 2, 0, 2 => v₁  | 2, 0, 3 => -v₃
-  | 2, 1, 0 => v₁  | 2, 1, 1 => v₀  | 2, 1, 2 => -v₃ | 2, 1, 3 => v₂
-  | 2, 2, 0 => v₂  | 2, 2, 1 => v₃  | 2, 2, 2 => v₀  | 2, 2, 3 => -v₁
-  | 2, 3, 0 => v₃  | 2, 3, 1 => -v₁ | 2, 3, 2 => -v₂ | 2, 3, 3 => v₀
-  | 3, 0, 0 => v₀  | 3, 0, 1 => -v₁ | 3, 0, 2 => -v₃ | 3, 0, 3 => v₂
-  | 3, 1, 0 => v₁  | 3, 1, 1 => v₀  | 3, 1, 2 => -v₂ | 3, 1, 3 => -v₃
-  | 3, 2, 0 => v₂  | 3, 2, 1 => v₃  | 3, 2, 2 => v₀  | 3, 2, 3 => -v₁
-  | 3, 3, 0 => v₃  | 3, 3, 1 => -v₂ | 3, 3, 2 => v₁  | 3, 3, 3 => v₀
-
-/-- Parametric spectral form ĥ_k(v), indexed by k ∈ Fin 4. -/
-def Genos.h_param (k : Fin 4) (v₀ v₁ v₂ v₃ : R) : R :=
-  match k with
-  | 0 => v₀ ^ 2 + v₁ ^ 2 + v₂ ^ 2 + v₃ ^ 2
-  | 1 => v₀ ^ 2 - v₁ ^ 2 + v₂ ^ 2 - v₃ ^ 2
-  | 2 => v₀ ^ 2 - v₁ ^ 2 - v₂ ^ 2 + v₃ ^ 2
-  | 3 => v₀ ^ 2 + v₁ ^ 2 - v₂ ^ 2 - v₃ ^ 2
-
-/-- Characteristic polynomial of the parametric left-multiplication matrix. -/
-def Genos.cp (k : Fin 4) (v₀ v₁ v₂ v₃ μ : R) : R :=
-  let m := Genos.lm k v₀ v₁ v₂ v₃
-  Genos.det4 (μ - m 0 0) (0 - m 0 1) (0 - m 0 2) (0 - m 0 3)
-       (0 - m 1 0) (μ - m 1 1) (0 - m 1 2) (0 - m 1 3)
-       (0 - m 2 0) (0 - m 2 1) (μ - m 2 2) (0 - m 2 3)
-       (0 - m 3 0) (0 - m 3 1) (0 - m 3 2) (μ - m 3 3)
 
 /-- **Parametric spectral factorization.** For ALL k ∈ {0,1,2,3}:
     det(μI − L_v^(k)) = (μ² − 2v₀μ + ĥ₀(v)) · (μ² − 2v₀μ + ĥ_k(v)).
@@ -412,19 +324,8 @@ theorem Genos.det_from_charDet_H (v₀ v₁ v₂ v₃ : R) :
 -- PART III: EULER'S FOUR-SQUARE IDENTITY (Euler, 1748)
 -- ═══════════════════════════════════════════════════════════════════
 
-/-- The quaternion product of u and w. Components of u·w in ℍ:
-    (u₀w₀−u₁w₁−u₂w₂−u₃w₃, u₀w₁+u₁w₀+u₂w₃−u₃w₂,
-     u₀w₂−u₁w₃+u₂w₀+u₃w₁, u₀w₃+u₁w₂−u₂w₁+u₃w₀) -/
-def Genos.qmul₀ (u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃ : R) : R :=
-    u₀*w₀ - u₁*w₁ - u₂*w₂ - u₃*w₃
-def Genos.qmul₁ (u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃ : R) : R :=
-    u₀*w₁ + u₁*w₀ + u₂*w₃ - u₃*w₂
-def Genos.qmul₂ (u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃ : R) : R :=
-    u₀*w₂ - u₁*w₃ + u₂*w₀ + u₃*w₁
-def Genos.qmul₃ (u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃ : R) : R :=
-    u₀*w₃ + u₁*w₂ - u₂*w₁ + u₃*w₀
-
 /-- **Euler's four-square identity** (1748).
+    The quaternion product u·w has components `Genos.qmul₀`–`Genos.qmul₃`.
 
     The sum of four squares is multiplicative:
     (u₀²+u₁²+u₂²+u₃²)(w₀²+w₁²+w₂²+w₃²) = p₀²+p₁²+p₂²+p₃²
@@ -475,11 +376,6 @@ The complex product (a₀+ia₁)(b₀+ib₁) = (a₀b₀−a₁b₁) + i(a₀b�
 has multiplicative norm: |z·w|² = |z|²·|w|².
 -/
 
-/-- Real part of the complex product. -/
-def Genos.cmul_re (a₀ a₁ b₀ b₁ : R) : R := a₀*b₀ - a₁*b₁
-/-- Imaginary part of the complex product. -/
-def Genos.cmul_im (a₀ a₁ b₀ b₁ : R) : R := a₀*b₁ + a₁*b₀
-
 /-- **Brahmagupta–Fibonacci identity** (~246 BC).
 
     The sum of two squares is multiplicative:
@@ -503,35 +399,8 @@ above, this gives sum-of-squares norm multiplicativity in dimensions 2, 4,
 and 8 — the three dimensions of normed composition algebras over ℝ.
 -/
 
-/-- Octonion product components (Cayley–Dickson from ℍ).
-    If a = (q,r) and b = (s,t) with q,r,s,t ∈ ℍ, then
-    a·b = (q·s − conj(t)·r, t·q + r·conj(s)). -/
-def Genos.omul₀ (a₀ a₁ a₂ a₃ a₄ a₅ a₆ a₇
-                  b₀ b₁ b₂ b₃ b₄ b₅ b₆ b₇ : R) : R :=
-    a₀*b₀ - a₁*b₁ - a₂*b₂ - a₃*b₃ - a₄*b₄ - a₅*b₅ - a₆*b₆ - a₇*b₇
-def Genos.omul₁ (a₀ a₁ a₂ a₃ a₄ a₅ a₆ a₇
-                  b₀ b₁ b₂ b₃ b₄ b₅ b₆ b₇ : R) : R :=
-    a₀*b₁ + a₁*b₀ + a₂*b₃ - a₃*b₂ + a₄*b₅ - a₅*b₄ - a₆*b₇ + a₇*b₆
-def Genos.omul₂ (a₀ a₁ a₂ a₃ a₄ a₅ a₆ a₇
-                  b₀ b₁ b₂ b₃ b₄ b₅ b₆ b₇ : R) : R :=
-    a₀*b₂ - a₁*b₃ + a₂*b₀ + a₃*b₁ + a₄*b₆ + a₅*b₇ - a₆*b₄ - a₇*b₅
-def Genos.omul₃ (a₀ a₁ a₂ a₃ a₄ a₅ a₆ a₇
-                  b₀ b₁ b₂ b₃ b₄ b₅ b₆ b₇ : R) : R :=
-    a₀*b₃ + a₁*b₂ - a₂*b₁ + a₃*b₀ + a₄*b₇ - a₅*b₆ + a₆*b₅ - a₇*b₄
-def Genos.omul₄ (a₀ a₁ a₂ a₃ a₄ a₅ a₆ a₇
-                  b₀ b₁ b₂ b₃ b₄ b₅ b₆ b₇ : R) : R :=
-    a₀*b₄ - a₁*b₅ - a₂*b₆ - a₃*b₇ + a₄*b₀ + a₅*b₁ + a₆*b₂ + a₇*b₃
-def Genos.omul₅ (a₀ a₁ a₂ a₃ a₄ a₅ a₆ a₇
-                  b₀ b₁ b₂ b₃ b₄ b₅ b₆ b₇ : R) : R :=
-    a₀*b₅ + a₁*b₄ - a₂*b₇ + a₃*b₆ - a₄*b₁ + a₅*b₀ - a₆*b₃ + a₇*b₂
-def Genos.omul₆ (a₀ a₁ a₂ a₃ a₄ a₅ a₆ a₇
-                  b₀ b₁ b₂ b₃ b₄ b₅ b₆ b₇ : R) : R :=
-    a₀*b₆ + a₁*b₇ + a₂*b₄ - a₃*b₅ - a₄*b₂ + a₅*b₃ + a₆*b₀ - a₇*b₁
-def Genos.omul₇ (a₀ a₁ a₂ a₃ a₄ a₅ a₆ a₇
-                  b₀ b₁ b₂ b₃ b₄ b₅ b₆ b₇ : R) : R :=
-    a₀*b₇ - a₁*b₆ + a₂*b₅ + a₃*b₄ - a₄*b₃ - a₅*b₂ + a₆*b₁ + a₇*b₀
-
 /-- **Degen's eight-square identity** (1818).
+    Octonion product components `Genos.omul₀`–`Genos.omul₇` are defined in Genos.lean.
 
     The sum of eight squares is multiplicative:
     (Σ aᵢ²)(Σ bᵢ²) = Σ cᵢ²
@@ -644,14 +513,6 @@ theorem Genos.clifford_anticomm_23 :
 /-! The family B(γ) of transposed doublings of ℂ.
     det(L_x) = |a|⁴ − |γ|²|b|⁴ for x = a + bε, γ ∈ ℂ*. -/
 
-/-- Left multiplication matrix determinant in B(γ). -/
-def Genos.B_det (aᵣ aᵢ bᵣ bᵢ gᵣ gᵢ : R) : R :=
-    Genos.det4
-      aᵣ (-aᵢ) (gᵣ*bᵣ+gᵢ*bᵢ) (-(gᵢ*bᵣ-gᵣ*bᵢ))
-      aᵢ aᵣ (gᵢ*bᵣ-gᵣ*bᵢ) (gᵣ*bᵣ+gᵢ*bᵢ)
-      bᵣ bᵢ aᵣ (-aᵢ)
-      bᵢ (-bᵣ) aᵢ aᵣ
-
 /-- **B(γ) determinant**: det(L_x) = |a|⁴ − |γ|²·|b|⁴.
     Zero divisors exist on the Clifford torus |a| = |γ|^{1/2}·|b|. -/
 theorem Genos.B_gamma_det (aᵣ aᵢ bᵣ bᵢ gᵣ gᵢ : R) :
@@ -671,18 +532,6 @@ theorem Genos.B_gamma_det (aᵣ aᵢ bᵣ bᵢ gᵣ gᵢ : R) :
     The key result: each Δ_k decomposes as a **sum of two squares**
     of the coordinate variables. This is a purely algebraic identity
     that holds over any commutative ring. -/
-
-/-- Spectral gap for A₁: Δ₁ = ĥ₀ − ĥ₁. -/
-def Genos.gap₁ (v₀ v₁ v₂ v₃ : R) : R :=
-    Genos.h₀ v₀ v₁ v₂ v₃ - Genos.h₁ v₀ v₁ v₂ v₃
-
-/-- Spectral gap for A₂: Δ₂ = ĥ₀ − ĥ₂. -/
-def Genos.gap₂ (v₀ v₁ v₂ v₃ : R) : R :=
-    Genos.h₀ v₀ v₁ v₂ v₃ - Genos.h₂ v₀ v₁ v₂ v₃
-
-/-- Spectral gap for A₃: Δ₃ = ĥ₀ − ĥ₃. -/
-def Genos.gap₃ (v₀ v₁ v₂ v₃ : R) : R :=
-    Genos.h₀ v₀ v₁ v₂ v₃ - Genos.h₃ v₀ v₁ v₂ v₃
 
 /-- **Sum-of-squares decomposition for Δ₁.**
     Δ₁ = 2(v₁² + v₃²). The gap depends only on the components whose
