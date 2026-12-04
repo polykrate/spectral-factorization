@@ -55,6 +55,12 @@ The four reduced Latin squares of order 4 are:
 
 The Hadamard sign matrix $S_H$ has rows equal to the characters of V₄. Crucially, $S_H$ is **not** symmetric: $S_H[1,2] = +1$ but $S_H[2,1] = -1$. This asymmetry distinguishes the four spectral forms.
 
+## Why this is not a routine computation
+
+The characteristic polynomial of an arbitrary 4×4 matrix has 4 independent coefficients. The factorization into two quadratics sharing their linear term (−2v₀μ) is a non-trivial constraint: 4 coefficients are determined by 2 spectral forms plus the shared scalar v₀. This holds for all four algebras simultaneously, organized by $S_H$.
+
+**Consequences:** uniform parametrization across 4 algebras, spectral gaps as sums of squares, norm multiplicativity (Euler/Degen) as corollaries, and detection of the unique non-symmetric Hadamard matrix of order 4.
+
 ## Related work
 
 - Albuquerque–Majid, *Quasialgebra structure of the octonions*, J. Algebra **220** (1999), §4

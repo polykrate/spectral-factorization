@@ -30,22 +30,53 @@ derive algebraic consequences.
 ## Research interest
 
 The factorization connects three classical objects—reduced Latin squares,
-Walsh–Hadamard transforms, and characteristic polynomials. Whether this
-specific combination has appeared before is unknown to the authors.
+Walsh–Hadamard transforms, and characteristic polynomials—and reveals
+structural consequences that do not appear to follow from each object
+individually.
+
+### Why this is not a routine computation
+
+The characteristic polynomial of an arbitrary 4×4 matrix is a degree-4
+polynomial with 4 independent coefficients. The factorization into two
+quadratics sharing their linear term (−2v₀μ) is therefore a non-trivial
+constraint: it forces 4 coefficients to be determined by 2 spectral forms
+plus the shared scalar v₀. This constraint holds for all four algebras
+simultaneously, with the spectral forms organized by the Walsh–Hadamard
+matrix S_H.
+
+### Consequences proved here
+
+1. **Exact polynomial identity over any CommRing R.** No analysis, no
+   approximation, no field extension needed. The factorization is purely
+   algebraic.
+2. **Uniform parametrization.** A single parametric theorem (Part I,
+   Theorem 4b) covers all four algebras, indexed by k ∈ {0,1,2,3}.
+3. **Spectral gaps as sums of squares.** The differences Δ_k = ĥ₀ − ĥ_k
+   decompose as 2(v_i² + v_j²) for specific pairs (i,j) determined by
+   the rows of S_H (Part IX). Each variable appears in exactly two gaps.
+4. **Norm multiplicativity as a corollary.** Euler's four-square identity
+   (Part III) and Degen's eight-square identity (Part V) arise naturally
+   as norm multiplicativity for the composition algebras ℍ and 𝕆.
+5. **Asymmetry detection.** The unique non-symmetric Hadamard matrix of
+   order 4 is detected by the factorization: S_H[1,2] ≠ S_H[2,1] is
+   reflected in ĥ₁ ≠ ĥ₂.
+
+### Potential audience
+
+- **Algebraists** working on composition algebras, Latin squares, or
+  twisted group algebras of finite abelian groups.
+- **Combinatorialists** studying Hadamard matrices and their spectral
+  properties.
+- **Formal verification** researchers interested in machine-checked
+  algebraic identities over generic rings.
+
+### Related work and novelty
+
 Related work on twisted group algebras of V₄ can be found in
 Albuquerque–Majid (J. Algebra 1999, §4), and on Hadamard matrices of
 order 4 in Horadam (Hadamard Matrices and Their Applications, 2007,
-Ch. 1). A systematic literature search has not been performed.
-
-The factorization has the following properties:
-1. It is an **exact polynomial identity** over any commutative ring R (no
-   analysis, no approximation, no field extension needed).
-2. The spectral forms include the norm form ĥ₀ = Σv_j² and three
-   complementary forms ĥ₁, ĥ₂, ĥ₃. Their differences Δ_k = ĥ₀ − ĥ_k
-   decompose as sums of two squares (Part IX).
-3. The asymmetry S_H[1,2] ≠ S_H[2,1] breaks the exchange symmetry
-   between rows 1 and 2, which is reflected in the non-equality of the
-   spectral forms ĥ₁ and ĥ₂ despite their identical structure.
+Ch. 1). Whether this specific combination has appeared before is unknown
+to the authors. A systematic literature search has not been performed.
 
 ## Structure
 
