@@ -12,7 +12,7 @@ public import Mathlib.Tactic.Ring
 public section
 
 /-!
-# Genos Spectral Factorization — Solution
+# Genos Spectral Factorization — Solution (39 theorems)
 
 Every `sorry` from `Challenge.lean` is discharged here by `ring` after
 unfolding definitions. All proofs are purely algebraic: they normalize

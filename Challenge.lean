@@ -59,6 +59,18 @@ sign pattern ĥ_k(v) = Σ_j S_H[k,j]·v_j² is determined by the Latin squares
 themselves. The fact that the resulting matrix is Hadamard (and the unique
 non-symmetric one of order 4) is a structural consequence, not an input.
 
+### Uniqueness from three axioms
+
+The Genos is determined by three axioms:
+  (1) Orthogonality: S_H · S_H^T = 4·I₄
+  (2) Chirality: S_H ≠ S_H^T (non-symmetric)
+  (3) Completeness: all 4 reduced Latin squares of order 4
+
+Among the 2⁹ = 512 normalized ±1 matrices of order 4, only 6 satisfy (1).
+Of these, only 2 satisfy (2), and they are transposes of each other. The
+antisymmetric part A_H|_{1,2,3} is necessarily ±ε (Levi-Civita tensor).
+Thus the Genos is unique up to conjugation (choice of chirality).
+
 ### Classical context: the Dedekind–Frobenius group determinant
 
 For any finite group G, Frobenius (1896) proved that the group determinant
