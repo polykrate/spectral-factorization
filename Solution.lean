@@ -1,10 +1,12 @@
 module
 
-public import Mathlib.Tactic.Ring
-public import Mathlib.LinearAlgebra.Matrix.Notation
-public import Mathlib.Data.Matrix.Basic
-
-public section
+/-
+Solution.lean contains all proofs (0 sorry).
+Every sorry from Challenge.lean is discharged by ring after unfolding definitions.
+-/
+import Mathlib.Tactic.Ring
+import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.Data.Matrix.Basic
 
 /-!
 # Genos Spectral Factorization — Solution
@@ -489,4 +491,4 @@ theorem Genos.gap_product_sum (v₀ v₁ v₂ v₃ : R) :
     4 * (v₁ ^ 4 + v₂ ^ 4 + v₃ ^ 4) := by
   unfold Genos.gap₁ Genos.gap₂ Genos.gap₃ Genos.h₀ Genos.h₁ Genos.h₂ Genos.h₃; ring
 
-end -- close public section (Parts I–IX, generic CommRing R)
+-- end of Parts I–IX, generic CommRing R
