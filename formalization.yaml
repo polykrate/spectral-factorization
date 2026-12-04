@@ -1,0 +1,95 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# Provenance metadata for the spectral factorization of Latin-square algebras.
+
+version: "v0.4"
+
+project:
+  name: spectral-factorization
+  authors:
+    - Polykrate
+  responsible_maintainers:
+    - Polykrate
+  license: MIT
+  short_description: >
+    Spectral factorization of the characteristic polynomial of left-multiplication
+    matrices in the four 4-dimensional algebras built from reduced Latin squares
+    of order 4. 40 theorems over a generic CommRing R, all proved by the ring tactic.
+
+repository:
+  role: self-contained
+  note: >
+    Both Challenge.lean (statements with sorry) and Solution.lean (complete proofs)
+    are self-contained. They import only Mathlib.Tactic.Ring, Mathlib.LinearAlgebra.Matrix.Notation,
+    and Mathlib.Data.Matrix.Basic. No external proof library is needed.
+
+classification:
+  arxiv: [math.RA, math.CO]
+  msc2020: [15A15, 05B15, 11E25]
+
+result:
+  name: spectral_factorization_param
+  statement: >
+    For all k ∈ {0,1,2,3} and all v₀,v₁,v₂,v₃,μ in a commutative ring R,
+    det(μI − L_v^(k)) = (μ² − 2v₀μ + ĥ₀(v)) · (μ² − 2v₀μ + ĥ_k(v)),
+    where L_v^(k) is the left-multiplication matrix of the algebra defined by
+    the k-th reduced Latin square of order 4, and ĥ_k(v) = Σ_j S_H[k,j]·v_j²
+    is the Walsh–Hadamard transform of the squared coordinate vector.
+  compared_declaration: Genos.spectral_factorization_param
+  axioms: [propext, Classical.choice, Quot.sound]
+  sorries: 0
+  scope_limitations: >
+    The theorems are exact polynomial identities verified by the ring tactic.
+    They establish algebraic equalities, not structural or analytic conclusions.
+    The factorization is proved for the four reduced Latin squares of order 4
+    only; whether it extends to higher orders is an open question.
+
+sources:
+  - title: "Quasialgebra structure of the octonions"
+    authors: [Helena Albuquerque, Shahn Majid]
+    year: 1999
+    identifier: "J. Algebra 220 (1999), 188–224"
+    relationship: background
+    note: >
+      Shows that ℍ and 𝕆 are twisted group algebras of V₄ and V₄×ℤ₂.
+      Their framework explains why V₄ is relevant to these algebras; our
+      factorization shows how the V₄ characters appear in the spectral decomposition.
+  - title: "Hadamard Matrices and Their Applications"
+    authors: [K. J. Horadam]
+    year: 2007
+    identifier: "Princeton University Press, ISBN 978-0-691-11921-2"
+    relationship: background
+    note: >
+      Surveys Hadamard matrices including Walsh–Hadamard transforms (Ch. 3).
+  - title: "Small Latin squares, quasigroups, and loops"
+    authors: [Brendan D. McKay, Alison Meynert, Wendy Myrvold]
+    year: 2007
+    identifier: "J. Combin. Des. 15 (2007), 98–119"
+    relationship: background
+    note: >
+      Enumeration of reduced Latin squares. Confirms there are exactly 4 of order 4.
+
+automation:
+  methods:
+    - method: agent
+      framework: Cursor (Anthropic)
+      models: [claude-opus-4]
+      tool_setup: >
+        All theorems were stated and proved interactively using Claude in Cursor IDE.
+        Every proof is by unfold + ring; no search, no custom tactics, no automation
+        beyond the ring tactic itself.
+
+review:
+  status: self-assessed
+  reviewers:
+    - Polykrate
+  notes: >
+    No independent human review of the mathematics. All proofs are machine-checked
+    by Lean 4 and sorry-free. The comparator independently certifies that Solution.lean
+    proves every theorem declared in Challenge.lean from the three standard axioms.
+
+fidelity:
+  divergences: >
+    None. Both Challenge.lean and Solution.lean are self-contained with identical
+    definitions. The only Mathlib imports are Tactic.Ring, LinearAlgebra.Matrix.Notation,
+    and Data.Matrix.Basic. The exported axiom set is exactly propext, Quot.sound,
+    and Classical.choice.

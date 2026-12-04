@@ -12,6 +12,22 @@ where the **spectral forms** $\hat{h}_k(v) = \sum_j S_H[k,j] \cdot v_j^2$ are th
 
 All theorems are proved over a **generic commutative ring** `R` — no analysis, no approximation, no field extension. Every proof is by the `ring` tactic after unfolding definitions.
 
+## What to audit
+
+Only `Challenge.lean`, which imports **only Mathlib**: it defines the left-multiplication matrices and spectral forms, and states 40 theorems (with `sorry`). If you believe `Challenge.lean` says what the description above says, then a successful comparator run certifies that `Solution.lean` proves all 40 theorems using only the axioms `propext`, `Quot.sound`, `Classical.choice` — without your having to read the proof code.
+
+`Solution.lean` restates the definitions verbatim and proves every theorem by `unfold ... ; ring`. The comparator rebuilds both modules, exports them with `lean4export`, compares the statements, checks the axioms, and replays the proofs through the Lean kernel.
+
+## Run it
+
+```bash
+./verify.sh
+```
+
+(Linux; downloads comparator, lean4export and landrun pinned to this project's toolchain, fetches the Mathlib cache, and runs the check. Expected final output: `Your solution is okay!`)
+
+The same script runs in CI on every push — see `.github/workflows/comparator.yml`.
+
 ## Structure
 
 | Part | Content | Theorems |
@@ -31,20 +47,14 @@ All theorems are proved over a **generic commutative ring** `R` — no analysis,
 ## Files
 
 ```
-Challenge.lean    — 40 theorem statements with sorry placeholders
-Solution.lean     — 40 complete proofs (0 sorry)
-lakefile.toml     — depends only on Mathlib v4.36.0
-lean-toolchain    — Lean 4.36.0
+Challenge.lean       — 40 theorem statements with sorry placeholders
+Solution.lean        — 40 complete proofs (0 sorry)
+comparator.json      — Palomar comparator configuration
+formalization.yaml   — provenance metadata (v0.4 format)
+verify.sh            — independent verification script
+lakefile.toml        — depends only on Mathlib v4.36.0
+lean-toolchain       — Lean 4.36.0
 ```
-
-## Build
-
-```bash
-lake update    # fetch Mathlib (cached)
-lake build     # builds Challenge + Solution
-```
-
-Solution.lean compiles with **0 sorry** and **0 warnings**.
 
 ## Context
 
