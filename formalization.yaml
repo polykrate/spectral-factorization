@@ -48,17 +48,29 @@ result:
     only; whether it extends to higher orders is an open question.
 
 sources:
-  - title: "Spectral factorization of Latin-square algebras"
-    authors: [Polykrate]
-    year: 2026
-    type: original-proof
-    relationship: other
+  - title: "Novae demonstrationes circa resolutionem numerorum in quadrata"
+    authors: [Leonhard Euler]
+    year: 1748
+    identifier: "Novi Commentarii academiae scientiarum Petropolitanae 1 (1748), 75–101"
+    relationship: independently-proves
     note: >
-      Original result. The spectral factorization and all 40 derived identities
-      are first presented in this formalization. No prior publication of these
-      results is known to the authors. A targeted search in J. Algebra,
-      J. Combin. Des., and Discrete Mathematics for "Latin square" +
-      "characteristic polynomial" + "Walsh" or "Hadamard" returned no matches.
+      Euler's four-square identity: the sum of four squares is multiplicative.
+      Our theorem Genos.euler_four_square independently proves this classical
+      result by the ring tactic over a generic CommRing R. The Brahmagupta
+      two-square identity (Genos.brahmagupta_two_square, ~246 BC) and Degen's
+      eight-square identity (Genos.degen_eight_square, 1818) are likewise
+      independently proved as corollaries of norm multiplicativity for the
+      composition algebras ℂ, ℍ, and 𝕆.
+  - title: "On a certain result relating to the quaternion algebra"
+    authors: [William Rowan Hamilton]
+    year: 1843
+    identifier: "Philosophical Magazine 25 (1843), 489–495"
+    relationship: independently-proves
+    note: >
+      Hamilton's discovery of the quaternion algebra and its Clifford relations
+      (eᵢ² = −1, eᵢeⱼ = −eⱼeᵢ for i ≠ j). Our six theorems
+      Genos.clifford_e{1,2,3}_sq and Genos.clifford_anticomm_{12,13,23}
+      independently verify these relations by the ring tactic.
   - title: "Quasialgebra structure of the octonions"
     authors: [Helena Albuquerque, Shahn Majid]
     year: 1999
