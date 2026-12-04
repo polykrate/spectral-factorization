@@ -1,10 +1,15 @@
+module
+
 /-
 Challenge.lean contains theorem STATEMENTS with sorry placeholders.
 Solution.lean contains all proofs (0 sorry). This is the Palomar convention.
 -/
-import Mathlib.Tactic.Ring
-import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.Data.Matrix.Basic
+
+public import Mathlib.Tactic.Ring
+public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.Data.Matrix.Basic
+
+public section
 
 /-!
 # Genos: Spectral Factorization of Latin-Square Algebras
@@ -736,4 +741,4 @@ theorem Genos.gap_product_sum (v₀ v₁ v₂ v₃ : R) :
     12 * (v₁ ^ 2 * v₂ ^ 2 + v₂ ^ 2 * v₃ ^ 2 + v₃ ^ 2 * v₁ ^ 2) +
     4 * (v₁ ^ 4 + v₂ ^ 4 + v₃ ^ 4) := by sorry
 
--- end of Parts I–IX, generic CommRing R
+end -- public section (Parts I–IX, generic CommRing R)
