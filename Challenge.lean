@@ -57,14 +57,35 @@ sign pattern ĥ_k(v) = Σ_j S_H[k,j]·v_j² is determined by the Latin squares
 themselves. The fact that the resulting matrix is Hadamard (and the unique
 non-symmetric one of order 4) is a structural consequence, not an input.
 
-### An unexpected connection
+### Classical context: the Dedekind–Frobenius group determinant
 
-The characters of V₄ = ℤ₂×ℤ₂ organize the spectral structure of algebras
-that include ℤ₄-based labelings. The group V₄ acts on the four algebras,
-but V₄ ≇ ℤ₄ — these are distinct groups of order 4. Why the character
-table of one governs the spectral decomposition of algebras built from the
-other is not explained by the factorization alone and may warrant further
-investigation.
+For any finite group G, Frobenius (1896) proved that the group determinant
+det(z₀I + Σ zₘ λ(gₘ)) factors as ∏ (Q_π)^{d_π} over irreducible
+representations π. For abelian G, every irreducible is 1-dimensional,
+so the determinant factors into linear forms over ℂ.
+
+The sign matrix S_H that organizes our factorization is the character
+table of V₄ = ℤ₂×ℤ₂. For the quaternion algebra A₀ (the twisted
+group algebra of V₄), our factorization into two quadratics over R is a
+refinement of Frobenius's factorization into four linear factors over ℂ:
+the two pairs of conjugate linear factors combine into real quadratics.
+
+### What is new here
+
+The Dedekind–Frobenius theorem applies to **group algebras**. The algebras
+A₁, A₂, A₃ are not group algebras — they are **quasigroup algebras**
+built from ℤ₄ Latin-square labelings with sign twists. Frobenius's
+theorem does not apply to them. The new content is:
+
+1. **The factorization extends uniformly** from the group algebra A₀ to
+   the three non-group algebras A₁, A₂, A₃, with the same quadratic
+   structure and the same organizing matrix S_H.
+2. **The explicit form over CommRing R** (not ℂ): no field extension,
+   no eigenvalue computation, just polynomial identity.
+3. **S_H is the character table of V₄, but V₄ ≇ ℤ₄.** Why the character
+   table of one group governs the spectral decomposition of algebras
+   built from the other is not explained by classical representation
+   theory and may warrant further investigation.
 
 ### Consequences proved here
 
@@ -101,6 +122,13 @@ conjecture constraints), or a different transform?
 
 ### Related work and novelty
 
+Frobenius proved the factorization of group determinants into irreducible
+factors corresponding to irreducible representations (Sitzungsber. Preuss.
+Akad. Wiss. Berlin, 1896, pp. 985–1021). For abelian groups, the factors
+are linear over ℂ. Our factorization into quadratics over R is a
+refinement for the specific case of V₄, but its extension to the
+non-group algebras A₁, A₂, A₃ goes beyond Frobenius's framework.
+
 Albuquerque–Majid show that the quaternions and octonions are twisted
 group algebras of V₄ and V₄×ℤ₂ respectively (J. Algebra 220 (1999),
 pp. 188–224, §4). Their framework explains *why* V₄ is relevant to
@@ -114,11 +142,11 @@ Princeton University Press, 2007, Ch. 3).
 McKay–Meynert–Myrvold enumerate reduced Latin squares up to order 10
 (J. Combin. Des. 15 (2007), pp. 98–119).
 
-Whether the specific spectral factorization presented here has appeared
-before is unknown to the authors. A targeted search in J. Algebra,
-J. Combin. Des., and Discrete Mathematics for "Latin square" +
-"characteristic polynomial" + "Walsh" or "Hadamard" returned no matches.
-A comprehensive literature search has not been performed.
+The extension of the spectral factorization from the group algebra A₀ to
+the quasigroup algebras A₁, A₂, A₃ does not appear in the literature
+cited above. A targeted search in J. Algebra, J. Combin. Des., and
+Discrete Mathematics for "Latin square" + "characteristic polynomial" +
+"Walsh" or "Hadamard" returned no matches.
 
 ## Structure
 

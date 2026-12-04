@@ -71,6 +71,19 @@ sources:
       (eᵢ² = −1, eᵢeⱼ = −eⱼeᵢ for i ≠ j). Our six theorems
       Genos.clifford_e{1,2,3}_sq and Genos.clifford_anticomm_{12,13,23}
       independently verify these relations by the ring tactic.
+  - title: "Über die Primfactoren der Gruppendeterminante"
+    authors: [Georg Frobenius]
+    year: 1896
+    identifier: "Sitzungsber. Preuss. Akad. Wiss. Berlin (1896), 985–1021"
+    relationship: background
+    note: >
+      Frobenius proved that the group determinant of any finite group factors
+      into irreducible polynomials corresponding to irreducible representations.
+      For the abelian group V₄, this gives a factorization into four linear
+      factors over ℂ. Our factorization into two quadratics over a generic
+      CommRing R is a refinement for A₀ = ℍ. The extension to the non-group
+      algebras A₁, A₂, A₃ goes beyond Frobenius's framework, as these are
+      quasigroup algebras, not group algebras.
   - title: "Quasialgebra structure of the octonions"
     authors: [Helena Albuquerque, Shahn Majid]
     year: 1999
