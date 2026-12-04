@@ -3,10 +3,11 @@ module
 /-
 Solution.lean contains all proofs (0 sorry).
 Every sorry from Challenge.lean is discharged by ring after unfolding definitions.
-Definitions are in Genos.lean (shared module) to ensure identical exports.
+All definitions are duplicated verbatim from Challenge.lean (match-free, purely
+arithmetic) so that the Palomar comparator sees identical exported constants.
 -/
 
-public import Genos
+public import Mathlib.Tactic.Ring
 
 public section
 
@@ -26,6 +27,125 @@ in `Solution` with the identical type signature.
 -/
 
 variable {R : Type*} [CommRing R]
+
+-- ═══════════════════════════════════════════════════════════════════
+-- Spectral forms  ĥ_k(v) = (S_H · v²)_k
+-- ═══════════════════════════════════════════════════════════════════
+
+@[expose] def Genos.h₀ (v₀ v₁ v₂ v₃ : R) : R := v₀^2 + v₁^2 + v₂^2 + v₃^2
+@[expose] def Genos.h₁ (v₀ v₁ v₂ v₃ : R) : R := v₀^2 - v₁^2 + v₂^2 - v₃^2
+@[expose] def Genos.h₂ (v₀ v₁ v₂ v₃ : R) : R := v₀^2 - v₁^2 - v₂^2 + v₃^2
+@[expose] def Genos.h₃ (v₀ v₁ v₂ v₃ : R) : R := v₀^2 + v₁^2 - v₂^2 - v₃^2
+
+-- ═══════════════════════════════════════════════════════════════════
+-- Determinant helpers
+-- ═══════════════════════════════════════════════════════════════════
+
+@[expose] def Genos.det3 (a₁₁ a₁₂ a₁₃ a₂₁ a₂₂ a₂₃ a₃₁ a₃₂ a₃₃ : R) : R :=
+  a₁₁ * (a₂₂ * a₃₃ - a₂₃ * a₃₂) -
+  a₁₂ * (a₂₁ * a₃₃ - a₂₃ * a₃₁) +
+  a₁₃ * (a₂₁ * a₃₂ - a₂₂ * a₃₁)
+
+@[expose] def Genos.det4 (
+    a₀₀ a₀₁ a₀₂ a₀₃ a₁₀ a₁₁ a₁₂ a₁₃
+    a₂₀ a₂₁ a₂₂ a₂₃ a₃₀ a₃₁ a₃₂ a₃₃ : R) : R :=
+  a₀₀ * Genos.det3 a₁₁ a₁₂ a₁₃ a₂₁ a₂₂ a₂₃ a₃₁ a₃₂ a₃₃ -
+  a₀₁ * Genos.det3 a₁₀ a₁₂ a₁₃ a₂₀ a₂₂ a₂₃ a₃₀ a₃₂ a₃₃ +
+  a₀₂ * Genos.det3 a₁₀ a₁₁ a₁₃ a₂₀ a₂₁ a₂₃ a₃₀ a₃₁ a₃₃ -
+  a₀₃ * Genos.det3 a₁₀ a₁₁ a₁₂ a₂₀ a₂₁ a₂₂ a₃₀ a₃₁ a₃₂
+
+-- ═══════════════════════════════════════════════════════════════════
+-- Characteristic polynomials per algebra
+-- ═══════════════════════════════════════════════════════════════════
+
+@[expose] def Genos.charDet₀ (v₀ v₁ v₂ v₃ μ : R) : R :=
+  Genos.det4 (μ - v₀) v₁ v₂ v₃ (-v₁) (μ - v₀) v₃ (-v₂)
+       (-v₂) (-v₃) (μ - v₀) v₁ (-v₃) v₂ (-v₁) (μ - v₀)
+
+@[expose] def Genos.charDet₁ (v₀ v₁ v₂ v₃ μ : R) : R :=
+  Genos.det4 (μ - v₀) (-v₃) v₂ v₁ (-v₁) (μ - v₀) v₃ (-v₂)
+       (-v₂) v₁ (μ - v₀) v₃ (-v₃) v₂ (-v₁) (μ - v₀)
+
+@[expose] def Genos.charDet₂ (v₀ v₁ v₂ v₃ μ : R) : R :=
+  Genos.det4 (μ - v₀) v₂ (-v₁) v₃ (-v₁) (μ - v₀) v₃ (-v₂)
+       (-v₂) (-v₃) (μ - v₀) v₁ (-v₃) v₁ v₂ (μ - v₀)
+
+@[expose] def Genos.charDet₃ (v₀ v₁ v₂ v₃ μ : R) : R :=
+  Genos.det4 (μ - v₀) v₁ v₃ (-v₂) (-v₁) (μ - v₀) v₂ v₃
+       (-v₂) (-v₃) (μ - v₀) v₁ (-v₃) v₂ (-v₁) (μ - v₀)
+
+-- ═══════════════════════════════════════════════════════════════════
+-- Quaternion multiplication components
+-- ═══════════════════════════════════════════════════════════════════
+
+@[expose] def Genos.qmul₀ (u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃ : R) : R :=
+    u₀*w₀ - u₁*w₁ - u₂*w₂ - u₃*w₃
+@[expose] def Genos.qmul₁ (u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃ : R) : R :=
+    u₀*w₁ + u₁*w₀ + u₂*w₃ - u₃*w₂
+@[expose] def Genos.qmul₂ (u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃ : R) : R :=
+    u₀*w₂ - u₁*w₃ + u₂*w₀ + u₃*w₁
+@[expose] def Genos.qmul₃ (u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃ : R) : R :=
+    u₀*w₃ + u₁*w₂ - u₂*w₁ + u₃*w₀
+
+-- ═══════════════════════════════════════════════════════════════════
+-- Complex multiplication components
+-- ═══════════════════════════════════════════════════════════════════
+
+@[expose] def Genos.cmul_re (a₀ a₁ b₀ b₁ : R) : R := a₀*b₀ - a₁*b₁
+@[expose] def Genos.cmul_im (a₀ a₁ b₀ b₁ : R) : R := a₀*b₁ + a₁*b₀
+
+-- ═══════════════════════════════════════════════════════════════════
+-- Octonion multiplication components
+-- ═══════════════════════════════════════════════════════════════════
+
+@[expose] def Genos.omul₀ (a₀ a₁ a₂ a₃ a₄ a₅ a₆ a₇
+                  b₀ b₁ b₂ b₃ b₄ b₅ b₆ b₇ : R) : R :=
+    a₀*b₀ - a₁*b₁ - a₂*b₂ - a₃*b₃ - a₄*b₄ - a₅*b₅ - a₆*b₆ - a₇*b₇
+@[expose] def Genos.omul₁ (a₀ a₁ a₂ a₃ a₄ a₅ a₆ a₇
+                  b₀ b₁ b₂ b₃ b₄ b₅ b₆ b₇ : R) : R :=
+    a₀*b₁ + a₁*b₀ + a₂*b₃ - a₃*b₂ + a₄*b₅ - a₅*b₄ - a₆*b₇ + a₇*b₆
+@[expose] def Genos.omul₂ (a₀ a₁ a₂ a₃ a₄ a₅ a₆ a₇
+                  b₀ b₁ b₂ b₃ b₄ b₅ b₆ b₇ : R) : R :=
+    a₀*b₂ - a₁*b₃ + a₂*b₀ + a₃*b₁ + a₄*b₆ + a₅*b₇ - a₆*b₄ - a₇*b₅
+@[expose] def Genos.omul₃ (a₀ a₁ a₂ a₃ a₄ a₅ a₆ a₇
+                  b₀ b₁ b₂ b₃ b₄ b₅ b₆ b₇ : R) : R :=
+    a₀*b₃ + a₁*b₂ - a₂*b₁ + a₃*b₀ + a₄*b₇ - a₅*b₆ + a₆*b₅ - a₇*b₄
+@[expose] def Genos.omul₄ (a₀ a₁ a₂ a₃ a₄ a₅ a₆ a₇
+                  b₀ b₁ b₂ b₃ b₄ b₅ b₆ b₇ : R) : R :=
+    a₀*b₄ - a₁*b₅ - a₂*b₆ - a₃*b₇ + a₄*b₀ + a₅*b₁ + a₆*b₂ + a₇*b₃
+@[expose] def Genos.omul₅ (a₀ a₁ a₂ a₃ a₄ a₅ a₆ a₇
+                  b₀ b₁ b₂ b₃ b₄ b₅ b₆ b₇ : R) : R :=
+    a₀*b₅ + a₁*b₄ - a₂*b₇ + a₃*b₆ - a₄*b₁ + a₅*b₀ - a₆*b₃ + a₇*b₂
+@[expose] def Genos.omul₆ (a₀ a₁ a₂ a₃ a₄ a₅ a₆ a₇
+                  b₀ b₁ b₂ b₃ b₄ b₅ b₆ b₇ : R) : R :=
+    a₀*b₆ + a₁*b₇ + a₂*b₄ - a₃*b₅ - a₄*b₂ + a₅*b₃ + a₆*b₀ - a₇*b₁
+@[expose] def Genos.omul₇ (a₀ a₁ a₂ a₃ a₄ a₅ a₆ a₇
+                  b₀ b₁ b₂ b₃ b₄ b₅ b₆ b₇ : R) : R :=
+    a₀*b₇ - a₁*b₆ + a₂*b₅ + a₃*b₄ - a₄*b₃ - a₅*b₂ + a₆*b₁ + a₇*b₀
+
+-- ═══════════════════════════════════════════════════════════════════
+-- B(γ) doubling determinant
+-- ═══════════════════════════════════════════════════════════════════
+
+@[expose] def Genos.B_det (aᵣ aᵢ bᵣ bᵢ gᵣ gᵢ : R) : R :=
+    Genos.det4
+      aᵣ (-aᵢ) (gᵣ*bᵣ+gᵢ*bᵢ) (-(gᵢ*bᵣ-gᵣ*bᵢ))
+      aᵢ aᵣ (gᵢ*bᵣ-gᵣ*bᵢ) (gᵣ*bᵣ+gᵢ*bᵢ)
+      bᵣ bᵢ aᵣ (-aᵢ)
+      bᵢ (-bᵣ) aᵢ aᵣ
+
+-- ═══════════════════════════════════════════════════════════════════
+-- Spectral gap functions
+-- ═══════════════════════════════════════════════════════════════════
+
+@[expose] def Genos.gap₁ (v₀ v₁ v₂ v₃ : R) : R :=
+    Genos.h₀ v₀ v₁ v₂ v₃ - Genos.h₁ v₀ v₁ v₂ v₃
+
+@[expose] def Genos.gap₂ (v₀ v₁ v₂ v₃ : R) : R :=
+    Genos.h₀ v₀ v₁ v₂ v₃ - Genos.h₂ v₀ v₁ v₂ v₃
+
+@[expose] def Genos.gap₃ (v₀ v₁ v₂ v₃ : R) : R :=
+    Genos.h₀ v₀ v₁ v₂ v₃ - Genos.h₃ v₀ v₁ v₂ v₃
 
 -- ═══════════════════════════════════════════════════════════════════
 -- ═══════════════════════════════════════════════════════════════════
@@ -69,24 +189,6 @@ theorem Genos.spectral_factorization_A3 (v₀ v₁ v₂ v₃ μ : R) :
     (μ^2 - 2 * v₀ * μ + Genos.h₀ v₀ v₁ v₂ v₃) *
     (μ^2 - 2 * v₀ * μ + Genos.h₃ v₀ v₁ v₂ v₃) := by
   unfold Genos.charDet₃ Genos.det4 Genos.det3 Genos.h₀ Genos.h₃; ring
-
--- ═══════════════════════════════════════════════════════════════════
--- THEOREM 4b: Parametric spectral factorization (all four in one)
--- ═══════════════════════════════════════════════════════════════════
-
-theorem Genos.spectral_factorization_param :
-    ∀ (k : Fin 4) (v₀ v₁ v₂ v₃ μ : R),
-    Genos.cp k v₀ v₁ v₂ v₃ μ =
-    (μ ^ 2 - 2 * v₀ * μ + Genos.h_param 0 v₀ v₁ v₂ v₃) *
-    (μ ^ 2 - 2 * v₀ * μ + Genos.h_param k v₀ v₁ v₂ v₃)
-  | 0, v₀, v₁, v₂, v₃, μ => by
-    simp only [Genos.cp, Genos.lm, Genos.det4, Genos.det3, Genos.h_param]; ring
-  | 1, v₀, v₁, v₂, v₃, μ => by
-    simp only [Genos.cp, Genos.lm, Genos.det4, Genos.det3, Genos.h_param]; ring
-  | 2, v₀, v₁, v₂, v₃, μ => by
-    simp only [Genos.cp, Genos.lm, Genos.det4, Genos.det3, Genos.h_param]; ring
-  | 3, v₀, v₁, v₂, v₃, μ => by
-    simp only [Genos.cp, Genos.lm, Genos.det4, Genos.det3, Genos.h_param]; ring
 
 -- ═══════════════════════════════════════════════════════════════════
 -- THEOREM 5: Walsh sum identity

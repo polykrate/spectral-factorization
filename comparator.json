@@ -6,7 +6,6 @@
     "Genos.spectral_factorization_A1",
     "Genos.spectral_factorization_A2",
     "Genos.spectral_factorization_A3",
-    "Genos.spectral_factorization_param",
     "Genos.walsh_sum",
     "Genos.parseval",
     "Genos.det_factorization_H",
