@@ -34,3 +34,7 @@ roots = ["StructuralSol"]
 [[lean_lib]]
 name = "QuaternionBridge"
 roots = ["QuaternionBridge"]
+
+[[lean_lib]]
+name = "GaloisExplore"
+roots = ["GaloisExplore"]
