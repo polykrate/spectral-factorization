@@ -363,4 +363,5 @@ lemma G.quintic_not_democratic :
     - 106 * (1 : ℤ)^2 * 27 + 39 * (1 : ℤ) * 81 - 243 = 1536 := by
   norm_num
 
+
 end

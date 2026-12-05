@@ -2,34 +2,57 @@
 version: "v0.4"
 
 project:
-  name: "Spectral Algebra of Latin-Square Algebras over GF(4)"
+  name: "Spectral Factorization of Latin-Square Algebras over V₄"
   description: >-
-    Seven theorems and twelve lemmas establishing the spectral structure of the
-    four 4-dimensional algebras built from the reduced Latin squares of order 4.
-    The main result (T4): for every algebra A_k (k=0,1,2,3) and every element
-    v of a commutative ring R, the characteristic polynomial of the
-    left-multiplication matrix factors as det(μI − L_v^(k)) =
-    (μ² − 2v₀μ + ĥ₀(v))(μ² − 2v₀μ + ĥ_k(v)), where the ĥ_k are spectral
-    forms defined by the Walsh–Hadamard sign matrix S_H — the character table
-    of V₄ = Z₂×Z₂.  This factorization extends uniformly from the group
-    algebra A₀ ≅ ℍ (quaternions) to the three quasigroup algebras A₁, A₂, A₃.
-    The extension to non-group algebras is the central novelty; it does not
+    Ten theorems and eighteen lemmas (28 results) establishing the spectral
+    structure of the four 4-dimensional algebras built from the reduced Latin
+    squares of order 4.
+
+    The main result (T4, spectral_factorization): for every algebra A_k
+    (k = 0, 1, 2, 3) and every element v of a commutative ring R, the
+    characteristic polynomial of the left-multiplication matrix factors as
+
+      det(μI − L_v^(k)) = (μ² − 2v₀μ + ĥ₀(v)) · (μ² − 2v₀μ + ĥ_k(v))
+
+    where the spectral forms ĥ_k(v) = Σ_j S_H[k,j] · v_j² are the
+    Walsh–Hadamard transform of the squared coordinate vector, and
+    S_H is the character table of V₄ = Z₂ × Z₂.
+
+    The factorization extends uniformly from the group algebra A₀ ≅ ℍ
+    (quaternions) to the three quasigroup algebras A₁, A₂, A₃.  This
+    extension to non-group algebras is the central novelty; it does not
     follow from classical representation theory (Frobenius, Dedekind).
 
-    Chapter 1 (3T+3L) proves S_H is a Hadamard matrix, its columns form V₄
-    under componentwise multiplication, and S_H is chiral (not symmetric).
-    Chapter 2 (3T+7L) proves the spectral factorization for all four algebras
-    simultaneously, Euler's four-square identity, quaternion associativity,
-    Parseval's identity, the (1,3)-signature emergence, and the
-    associative/non-associative dichotomy.
-    Chapter 3 (1T+2L) factors the vacuum stationarity equation.
+    The mechanism is a nilpotent deformation: each split algebra A_k
+    differs from A₀ by a rank-1 perturbation δ_k with δ_k² = 0.  The
+    matrix determinant lemma for rank-1 updates then produces the
+    factorization.  The common quadratic factor (μ² − 2v₀μ + ĥ₀) comes
+    from the quaternion structure; the second factor records the
+    nilpotent correction via the spectral form ĥ_k.
 
-    All proofs are over a generic CommRing R by unfold+ring (Chapter 2–3) or
-    fin_cases+decide (Chapter 1).  No analysis, no field extensions, no custom
-    axioms.  Euler's four-square identity is already in Mathlib
+    Chapter 1 (4T + 7L) establishes S_H as a Hadamard matrix derived by
+    Cayley–Dickson doubling, proves its columns form V₄ under Hadamard
+    product, and shows S_H is chiral (not symmetric).  The genesis
+    lemma (L15) decomposes S_H = σ₂₃ · (H₂ ⊗ H₂) as a Frobenius
+    twist of the symmetric character table.  The period 6 theorem (T8)
+    proves S_H⁶ = 64·I₄, with 6 = |Aut(V₄)| = |GL(2, F₂)|.
+
+    Chapter 2 (4T + 9L) proves the spectral factorization for all four
+    algebras simultaneously, Euler's four-square identity as a corollary,
+    quaternion associativity versus non-associativity of the split
+    algebras, the nilpotent deformation δ² = 0, and the democratic
+    spectrum lemma (ĥ₁ = ĥ₂ = ĥ₃ implies equal squared coordinates).
+
+    Chapter 3 (1T + 2L) derives the vacuum quintic P(u) =
+    27u⁵ − 133u⁴ + 206u³ − 106u² + 39u − 1 from the democratic
+    spectrum stationarity condition.
+
+    All proofs are over a generic CommRing R by unfold+ring (Chapters 2–3)
+    or fin_cases+decide (Chapter 1).  No analysis, no field extensions,
+    no custom axioms.  Euler's four-square identity is already in Mathlib
     (sum_four_sq_mul_sum_four_sq); our version arises as a direct corollary
-    of the spectral factorization and is included to demonstrate its explanatory
-    power, not as an independent contribution.
+    of the spectral factorization and is included to demonstrate its
+    explanatory power, not as an independent contribution.
   authors:
     - "Polykrate"
   license: "Apache-2.0"
@@ -41,7 +64,7 @@ classification:
   msc2020: ["15A15", "05B15", "11E25", "17A35"]
 
 sources:
-  - title: "Spectral factorization of Latin-square algebras over GF(4)"
+  - title: "Spectral factorization of Latin-square algebras over V₄"
     type: original-proof
     authors: ["Polykrate"]
     relationship: other
@@ -86,37 +109,6 @@ sources:
       one); the factorization into two quadratics over a generic CommRing R is
       analogous but not a corollary.  The extension to A₁, A₂, A₃ goes beyond
       Frobenius's framework entirely, as these are quasigroup algebras.
-
-  - title: "Latin squares and Hurwitz theorem"
-    type: article
-    authors: ["Serge Yagunov"]
-    id: "MPI preprint, 2008"
-    location: "https://pure.mpg.de/rest/items/item_3120352"
-    relationship: background
-    note: >-
-      Combinatorial proof that n-square sum-of-squares identities exist only
-      for n = 1,2,4,8, via special Latin squares.  Our work addresses a
-      different question: not whether a composition identity exists, but what
-      the spectral structure of the characteristic polynomial is for the four
-      order-4 Latin-square algebras.
-
-  - title: "Cocyclic Hadamard matrices over Latin rectangles"
-    type: article
-    authors:
-      - "V. Álvarez"
-      - "R.M. Falcón"
-      - "M.D. Frau"
-      - "F. Gudiel"
-      - "B. Güemes"
-    id: "doi:10.1016/j.ejc.2024.103912"
-    relationship: background
-    note: >-
-      Generalizes cocyclic Hadamard theory from groups to Latin rectangles.
-      Shows that every Latin square over which a Hadamard matrix is cocyclic
-      must be a loop table.  Our approach is different: we start from the
-      4 reduced Latin squares and derive the Hadamard sign matrix S_H from
-      the spectral factorization, rather than constructing Hadamard matrices
-      from cocycles.
 
   - title: "Small Latin squares, quasigroups, and loops"
     type: article
