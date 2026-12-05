@@ -36,9 +36,5 @@ name = "QuaternionBridge"
 roots = ["QuaternionBridge"]
 
 [[lean_lib]]
-name = "GaloisExplore"
-roots = ["GaloisExplore"]
-
-[[lean_lib]]
 name = "Genos"
 roots = ["Genos"]

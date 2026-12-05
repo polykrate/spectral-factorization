@@ -12,25 +12,24 @@ public import Mathlib.Tactic.Ring
 public section
 
 /-!
-# Genos: The Spectral Machine of Latin-Square Algebras
+# Spectral Factorization of Latin-Square Algebras
 
 ## The question
 
 There are exactly **4 reduced Latin squares of order 4** (McKay–Meynert–
-Myrvold, 2007). Each one defines a 4-dimensional algebra over any
-commutative ring. What is the spectral structure of these algebras?
+Myrvold, 2007). Each one, combined with a sign matrix, defines a
+4-dimensional algebra over any commutative ring. What is the spectral
+structure of these algebras?
 
-## The answer: a spectral machine
+## The answer
 
-A single matrix — the Walsh–Hadamard sign matrix S_H — organizes
-everything. It defines four **spectral forms** ĥ_k(v) = Σ_j S_H[k,j]·v_j²
-that factorize every characteristic polynomial, encode every coordinate,
-and — most remarkably — make the **Minkowski quadratic form emerge**
-as a pure algebraic consequence.
+A single 4×4 matrix — the Walsh–Hadamard sign matrix S_H (the character
+table of Z₂×Z₂) — organizes the spectral theory of all four algebras
+simultaneously. It defines four **spectral forms** ĥ_k(v) = Σ_j S_H[k,j]·v_j²
+that factorize every characteristic polynomial and form an invertible
+linear encoding of R⁴.
 
-The story unfolds in five acts:
-
-### Act I — The factorization (Theorems 1–4)
+### Act I — Factorization (Theorems 1–4)
 
   det(μI − L_v^(k)) = (μ² − 2v₀μ + ĥ₀) · (μ² − 2v₀μ + ĥ_k)
 
@@ -38,36 +37,33 @@ A generic 4×4 characteristic polynomial has 4 independent coefficients.
 Here it factors into two quadratics **sharing their linear term** 2v₀,
 so only 3 numbers (v₀, ĥ₀, ĥ_k) determine the whole spectrum.
 This holds uniformly for all four algebras — including the three
-non-group (quasigroup) algebras where classical representation theory
-does not apply.
+quasigroup algebras where classical representation theory does not apply.
 
-### Act II — The completeness (Theorems 5–6)
+### Act II — Completeness (Theorems 5–6)
 
 The map v² → ĥ is **invertible**: 4v_j² = Σ_k S_Hᵀ[k,j]·ĥ_k.
-The spectral forms lose no information. Moreover, they conserve
-energy: Σ ĥ_k² = 4·Σ v_j⁴ (Parseval). The machine is lossless.
+The spectral forms lose no information. Moreover, they satisfy
+Parseval's identity: Σ ĥ_k² = 4·Σ v_j⁴.
 
-### Act III — The emergence (Theorems 7–8)
+### Act III — Signature (Theorems 7–8)
 
-The linear combination (ĥ₁+ĥ₂+ĥ₃−ĥ₀)/2 equals v₀²−v₁²−v₂²−v₃²:
-the quadratic form of **signature (1,3)**. Not postulated — it appears
-from the signs of S_H. The **spectral floor** ĥ_k − η = 2·v_{τ(k)}²
-shows this is tight: each spectral form sits exactly one perfect
-square above this invariant. Over ordered rings: ĥ_k ≥ η always.
+The alternating sum (ĥ₁+ĥ₂+ĥ₃−ĥ₀)/2 equals v₀²−v₁²−v₂²−v₃²:
+a quadratic form of **signature (1,3)**. This is not postulated but
+derived from S_H. The **decomposition identity** ĥ_k − η = 2·v_{τ(k)}²
+(where τ is the cyclic permutation 1→2→3→1) shows each spectral form
+sits exactly one perfect square above this invariant.
 
-### Act IV — The dichotomy (Theorems 9–10)
+### Act IV — Dichotomy (Theorems 9–10)
 
-The quaternion algebra A₀ = ℍ is **associative** (for all triples).
-The split algebras A₁, A₂, A₃ are **not** (witnessed by a specific
-triple). This is a universal structural distinction: ℍ is the unique
-associative algebra in the Genos.
+The algebra A₀ built from L₀ (the Cayley table of Z₂×Z₂) is
+**associative** — it is the quaternion algebra ℍ. The algebras A₁, A₂, A₃
+built from the three quasigroup tables are **not** associative
+(witnessed by an explicit triple with defect 2).
 
-### Act V — The bridge (Theorems 11–12)
+### Act V — Bridge (Theorems 11–12)
 
 Every element of A₁ satisfies its characteristic equation (Cayley–
-Hamilton), reducing all powers to degree ≤ 3. And Hamilton's classical
-relation i²=j²=k²=−1 is verified against our multiplication table,
-confirming that A₀ is indeed ℍ.
+Hamilton), and Hamilton's classical relation i²=j²=k²=−1 holds in A₀.
 
 ## Technical scope
 
@@ -246,45 +242,34 @@ theorem Genos.parseval (v₀ v₁ v₂ v₃ : R) :
     4 * (v₀^4 + v₁^4 + v₂^4 + v₃^4) := by sorry
 
 -- ═══════════════════════════════════════════════════════════════════
--- ACT III: THE EMERGENCE (Theorems 7–8)
--- The Minkowski metric is not an input — it is an OUTPUT.
--- It appears as a linear combination of spectral forms, and the
--- spectral floor says every ĥ_k sits one perfect square above it.
+-- ACT III: SIGNATURE (Theorems 7–8)
+-- The spectral forms encode a quadratic form of signature (1,3)
+-- and each ĥ_k sits one perfect square above this invariant.
 -- ═══════════════════════════════════════════════════════════════════
 
-/-- **[7/12] Minkowski emergence** — the signature (1,3) appears.
+/-- **[7/12] Signature identity** — a (1,3) quadratic form appears.
 
     **Proved.** `ĥ₁ + ĥ₂ + ĥ₃ − ĥ₀ = 2·(v₀² − v₁² − v₂² − v₃²)`.
     The quadratic form `η = v₀²−v₁²−v₂²−v₃²` of signature (1,3) is
-    not an axiom of the construction — it is a **theorem**. It emerges
-    because S_H has three rows with mixed signs and one row all-plus.
-
-    **Interpretation (over ℝ).** With `v = (E, pₓ, pᵧ, p_z)`, this
-    gives `η = E²−|p|² = m²`, the mass-shell relation of special
-    relativity. The formal content is the polynomial identity above;
-    the physical reading requires choosing R = ℝ. -/
-theorem Genos.minkowski_spectral (v₀ v₁ v₂ v₃ : R) :
+    not an axiom — it is a **consequence** of S_H having three rows
+    with mixed signs and one all-plus row. -/
+theorem Genos.signature_identity (v₀ v₁ v₂ v₃ : R) :
     Genos.h₁ v₀ v₁ v₂ v₃ + Genos.h₂ v₀ v₁ v₂ v₃ +
     Genos.h₃ v₀ v₁ v₂ v₃ - Genos.h₀ v₀ v₁ v₂ v₃ =
     2 * (v₀ ^ 2 - v₁ ^ 2 - v₂ ^ 2 - v₃ ^ 2) := by sorry
 
-/-- **[8/12] Spectral floor** — the master identity.
+/-- **[8/12] Decomposition identity** — the spectral gap is a perfect square.
 
     **Proved.** `ĥ₁ − η = 2v₂²`,  `ĥ₂ − η = 2v₃²`,  `ĥ₃ − η = 2v₁²`
     where `η = v₀²−v₁²−v₂²−v₃²`. Each split spectral form sits exactly
-    one **perfect square** above the Minkowski invariant.
+    one **perfect square** above the signature invariant.
 
-    **Structure.** The twist permutation `τ: 1↦2, 2↦3, 3↦1` is the
-    chirality of S_H (the fact that `S_H ≠ S_Hᵀ`, proved in Corollaries).
+    **Structure.** The cyclic permutation `τ: 1↦2, 2↦3, 3↦1` reflects
+    the asymmetry of S_H (the fact that `S_H ≠ S_Hᵀ`).
 
     **Consequence (over ordered rings).** Since `2v² ≥ 0`, we get
-    `ĥ_k ≥ η` — the spectral floor is literally a floor. This is proved
-    as the corollary `spectral_floor_ge`.
-
-    **Interpretation (over ℝ).** The inequality `ĥ_k ≥ η` encodes:
-    the asymmetry bound (`A ≤ 8σ²/9`), the phase transition
-    (at `η = −ĥ₀/2`), and the barycentric decomposition on the simplex.
-    These are not formalized here. -/
+    `ĥ_k ≥ η` — a spectral bound. This is proved as the corollary
+    `spectral_floor_ge`. -/
 theorem Genos.spectral_floor (v₀ v₁ v₂ v₃ : R) :
     Genos.h₁ v₀ v₁ v₂ v₃ - (v₀ ^ 2 - v₁ ^ 2 - v₂ ^ 2 - v₃ ^ 2) = 2 * v₂ ^ 2 ∧
     Genos.h₂ v₀ v₁ v₂ v₃ - (v₀ ^ 2 - v₁ ^ 2 - v₂ ^ 2 - v₃ ^ 2) = 2 * v₃ ^ 2 ∧

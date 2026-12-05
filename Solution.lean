@@ -144,7 +144,7 @@ theorem Genos.parseval (v₀ v₁ v₂ v₃ : R) :
 -- ACT III: THE EMERGENCE (Theorems 7–8)
 -- ═══════════════════════════════════════════════════════════════════
 
-theorem Genos.minkowski_spectral (v₀ v₁ v₂ v₃ : R) :
+theorem Genos.signature_identity (v₀ v₁ v₂ v₃ : R) :
     Genos.h₁ v₀ v₁ v₂ v₃ + Genos.h₂ v₀ v₁ v₂ v₃ +
     Genos.h₃ v₀ v₁ v₂ v₃ - Genos.h₀ v₀ v₁ v₂ v₃ =
     2 * (v₀ ^ 2 - v₁ ^ 2 - v₂ ^ 2 - v₃ ^ 2) := by
