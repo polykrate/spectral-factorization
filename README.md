@@ -18,7 +18,7 @@ $A_0 \cong \mathbb{H}$ (quaternions) to the three **quasigroup algebras**
 $A_1, A_2, A_3$. This extension does not follow from classical representation
 theory (Frobenius, Dedekind).
 
-## Palomar submission: 7 theorems + 12 lemmas in 3 chapters
+## Palomar submission: 9 theorems + 18 lemmas in 3 chapters
 
 ### Chapter 1 — The sign matrix (combinatorics, ℤ)
 
@@ -30,29 +30,37 @@ theory (Frobenius, Dedekind).
 | L1 | `col_orthogonality` | $S_H^T \cdot S_H = 4I$ |
 | L2 | `levi_civita` | Antisymmetric part = $2\varepsilon_{ijk}$ |
 | L3 | `det_SH` | $\det(S_H) = -16$ |
+| **L15** | `cd_genesis` | $S_H = \sigma_{23} \cdot (H_2 \otimes H_2)$ — Frobenius twist of character table |
+| L16 | `charV4_symm` | $H_2 \otimes H_2$ is symmetric (unlike $S_H$) |
+| L17 | `frobenius_order3` | $\tau \circ \tau \circ \tau = \mathrm{id}$ (Frobenius has period 3) |
+| **L18** | `S_squared` | $S_H^2 = 4 P_\tau$ (matrix square encodes Frobenius) |
+| **T8** | `period6` | $S_H^6 = 64 I_4$, i.e. $(S_H/2)^6 = I$ (period $= \|{\rm Aut}(V_4)\| = 6$) |
 
 ### Chapter 2 — Spectral algebra (CommRing R)
 
 | ID | Name | Statement |
 |----|------|-----------|
+| **T9** | `char_poly_SH` | $\det(lI - S_H) = (l^2-4)(l^2+2l+4)$ — cyclotomic eigenvalues |
 | **T4** | `spectral_factorization` | $\det(\mu I - L_v^{(k)}) = \text{two quadratics}$ for all $k$ |
 | **T5** | `euler_four_square` | $\|u \cdot w\|^2 = \|u\|^2 \cdot \|w\|^2$ |
 | **T6** | `quaternion_associativity` | $(a \cdot b) \cdot c = a \cdot (b \cdot c)$ in $\mathbb{H}$ |
 | L4 | `walsh_sum` | $\sum \hat{h}_k = 4v_0^2$ |
-| L5 | `signature` | $\hat{h}_1+\hat{h}_2+\hat{h}_3-\hat{h}_0 = 2(v_0^2-v_1^2-v_2^2-v_3^2)$ |
-| L6 | `parseval` | $\sum \hat{h}_k^2 = 4\sum v_j^4$ |
+| L5 | `parseval` | $\sum \hat{h}_k^2 = 4\sum v_j^4$ |
+| L6 | `decomposition` | $\hat{h}_k - \eta = 2v_{\tau(k)}^2$ |
 | L7 | `column_sum` | $\sum_k S_H[k,j] = 4\delta_{j,0}$ |
-| L8 | `decomposition` | $\hat{h}_k - \eta = 2v_{\tau(k)}^2$ |
+| L8 | `hamilton_ijk` | $i^2 = j^2 = k^2 = -1$ |
 | L9 | `nonassoc_witness` | $A_1$ is NOT associative (defect = 2) |
-| L10 | `hamilton_ijk` | $i^2 = j^2 = k^2 = -1$ |
+| L10 | `split_zero_divisor` | $A_1$ has zero divisors at $v=(0,1,1,0)$ |
+| L11 | `delta_nilpotent` | $\delta_1^2 = 0$ (nilpotent deformation) |
+| L12 | `democratic_implies_equal` | $\hat{h}_1=\hat{h}_2=\hat{h}_3 \Rightarrow v_1^2=v_2^2=v_3^2$ |
 
 ### Chapter 3 — The vacuum quintic (ℤ)
 
 | ID | Name | Statement |
 |----|------|-----------|
 | **T7** | `vacuum_factorization` | $2(u-1)(3u-1)^2 P(u) = \text{degree-8}$ |
-| L11 | `quintic_P0` | $P(0) = -1$ |
-| L12 | `quintic_not_democratic` | $3^5 P(1/3) = 1536 \neq 0$ |
+| L13 | `quintic_P0` | $P(0) = -1$ |
+| L14 | `quintic_not_democratic` | $3^5 P(1/3) = 1536 \neq 0$ |
 
 ## Discovery: composition orientations = Hamming code
 
@@ -83,8 +91,8 @@ and **coding theory** (Hamming code) in a single formally verified theorem.
 
 ```
 spectral-factorization/
-├── Challenge.lean          # Palomar: 19 statements (sorry)        235 lines
-├── Solution.lean           # Palomar: 19 proofs (0 sorry)          246 lines
+├── Challenge.lean          # Palomar: 27 statements (sorry)        464 lines
+├── Solution.lean           # Palomar: 27 proofs (0 sorry)          366 lines
 ├── comparator.json         # Palomar comparator config
 ├── Corollaries.lean        # 43 extended results (sorry)           648 lines
 ├── CorollariesSol.lean     # 43 proofs (0 sorry)                   532 lines
@@ -108,7 +116,7 @@ spectral-factorization/
 
 | Module | Theorems | Sorry | Lines |
 |--------|----------|-------|-------|
-| Challenge / Solution | 19 | 0 | 481 |
+| Challenge / Solution | 27 | 0 | 830 |
 | Corollaries / CorollariesSol | 43 | 0 | 1180 |
 | Structural / StructuralSol | 26 | 0 | 559 |
 | QuaternionBridge | 6 | 0 | 87 |
@@ -118,14 +126,15 @@ spectral-factorization/
 
 ## What to audit
 
-Only `Challenge.lean` (~235 lines). It imports only Mathlib and states
-7 theorems + 12 lemmas with `sorry`. If you agree `Challenge.lean` says what
+Only `Challenge.lean` (~460 lines). It imports only Mathlib and states
+9 theorems + 18 lemmas with `sorry`. If you agree `Challenge.lean` says what
 the description above says, then a successful Comparator run certifies that
-`Solution.lean` proves all 19 statements from the three standard Lean axioms.
+`Solution.lean` proves all 27 statements from the three standard Lean axioms.
 
 ## Proof strategies
 
-- **Chapter 1**: `fin_cases` + `decide` (finite enumeration over ℤ)
+- **Chapter 1**: `revert; decide` (finite enumeration over Fin 4 → ℤ)
+- **Genesis/Periodicity**: `revert; decide` (matrix powers, Frobenius cycle)
 - **Chapter 2**: `unfold ... ; ring` (polynomial identities over CommRing R)
 - **Chapter 3**: `unfold ... ; ring` / `norm_num` (polynomial arithmetic)
 - **Fano/Hamming**: `native_decide` (exhaustive search over 128 orientations)

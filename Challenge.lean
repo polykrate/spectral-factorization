@@ -19,8 +19,13 @@ One factorization theorem. One division algebra; three split.**
 ## Chapter 1 — The sign matrix (finite combinatorics, over ℤ)
   T1 row_orthogonality, T2 column_group, T3 chirality.
   L1–L3: column orthogonality, Levi-Civita structure, determinant.
+  L15 cd_genesis: S_H = σ₂₃ · (H₂⊗H₂) (Frobenius twist of character table).
+  L16–L17: charV4 symmetry, Frobenius order 3.
+  L18 S_squared: S_H² = 4·P_τ (encodes the Frobenius as matrix square).
+  T8 period6: S_H⁶ = 64·I₄ (period = |Aut(V₄)| = |S₃| = 6).
 
 ## Chapter 2 — Spectral algebra (polynomial identities, CommRing R)
+  T9 char_poly_SH: det(λI−S_H) = (λ²−4)(λ²+2λ+4) (cyclotomic eigenvalues).
   T4 spectral_factorization: det(μI − L_k) = (μ²−2v₀μ+ĥ₀)(μ²−2v₀μ+ĥ_k).
   T5 euler_four_square: norm multiplicativity of ℍ (algebra A₀ only).
   T6 quaternion_associativity: A₀ is associative.
@@ -149,6 +154,64 @@ lemma G.det_SH :
                G.S 1 2 * (G.S 2 0 * G.S 3 1 - G.S 2 1 * G.S 3 0))
     = -16 := by sorry
 
+-- Genesis and periodicity ——————————————————————————————————
+
+/-- **σ₂₃** — the Frobenius permutation: transposes indices 2 and 3.
+    This is the unique non-trivial element of Gal(GF(4)/GF(2)). -/
+def G.sigma23 : Fin 4 → Fin 4
+  | 0 => 0 | 1 => 1 | 2 => 3 | 3 => 2
+
+/-- **τ** — the Frobenius twist: the 3-cycle (1 2 3) on the generation
+    indices. This is x ↦ x² in GF(4), acting on the imaginary basis. -/
+def G.tau : Fin 4 → Fin 4
+  | 0 => 0 | 1 => 2 | 2 => 3 | 3 => 1
+
+/-- **H₂⊗H₂** — the SYMMETRIC character table of V₄.
+    This is what S_H would be WITHOUT the Frobenius twist:
+    charV4 is symmetric (charV4[k,j] = charV4[j,k]), unlike S_H. -/
+def G.charV4 : Fin 4 → Fin 4 → ℤ
+  | 0, 0 => 1  | 0, 1 => 1  | 0, 2 => 1  | 0, 3 => 1
+  | 1, 0 => 1  | 1, 1 => -1 | 1, 2 => 1  | 1, 3 => -1
+  | 2, 0 => 1  | 2, 1 => 1  | 2, 2 => -1 | 2, 3 => -1
+  | 3, 0 => 1  | 3, 1 => -1 | 3, 2 => -1 | 3, 3 => 1
+
+/-- 4×4 matrix product over ℤ. -/
+def G.matmul (A B : Fin 4 → Fin 4 → ℤ) (k j : Fin 4) : ℤ :=
+  A k 0 * B 0 j + A k 1 * B 1 j + A k 2 * B 2 j + A k 3 * B 3 j
+
+def G.Spow2 : Fin 4 → Fin 4 → ℤ := G.matmul G.S G.S
+def G.Spow3 : Fin 4 → Fin 4 → ℤ := G.matmul G.S G.Spow2
+def G.Spow6 : Fin 4 → Fin 4 → ℤ := G.matmul G.Spow3 G.Spow3
+
+/-- **L15 — CD Genesis**: S_H = σ₂₃ · (H₂⊗H₂).
+    The sign matrix is the character table of V₄ twisted by the
+    Frobenius permutation σ₂₃. All chirality in S_H comes from this
+    single transposition. -/
+lemma G.cd_genesis (k j : Fin 4) :
+    G.S k j = G.charV4 (G.sigma23 k) j := by sorry
+
+/-- **L16 — charV4 symmetry**: H₂⊗H₂ is symmetric (unlike S_H). -/
+lemma G.charV4_symm (k j : Fin 4) :
+    G.charV4 k j = G.charV4 j k := by sorry
+
+/-- **L17 — Frobenius order 3**: τ∘τ∘τ = id.
+    The Frobenius twist has period 3 (it is a 3-cycle on {1,2,3}). -/
+lemma G.frobenius_order3 (k : Fin 4) :
+    G.tau (G.tau (G.tau k)) = k := by sorry
+
+/-- **L18 — S² encodes the Frobenius**: S_H² = 4·P_τ.
+    The matrix square of S_H is 4 times the permutation matrix of τ.
+    This connects characters (algebra) to Frobenius (arithmetic). -/
+lemma G.S_squared (k j : Fin 4) :
+    G.Spow2 k j = if k = G.tau j then 4 else 0 := by sorry
+
+/-- **T8 — Period 6**: S_H⁶ = 64·I₄.
+    Equivalently (S_H/2)⁶ = I₄. The period 6 = lcm(2,3) comes from
+    eigenvalues ±2 (period 2) and −1±i√3 = 2e^(±2πi/3) (period 3).
+    This period equals |Aut(V₄)| = |S₃| = |GL(2,F₂)| = 6. -/
+theorem G.period6 (k j : Fin 4) :
+    G.Spow6 k j = if k = j then 64 else 0 := by sorry
+
 -- ═══════════════════════════════════════════════════════════════════
 -- CHAPTER 2 : SPECTRAL ALGEBRA — all derived from S_H
 -- ═══════════════════════════════════════════════════════════════════
@@ -173,6 +236,18 @@ def G.det4 (a₀₀ a₀₁ a₀₂ a₀₃ a₁₀ a₁₁ a₁₂ a₁₃
   a₀₁ * G.det3 a₁₀ a₁₂ a₁₃ a₂₀ a₂₂ a₂₃ a₃₀ a₃₂ a₃₃ +
   a₀₂ * G.det3 a₁₀ a₁₁ a₁₃ a₂₀ a₂₁ a₂₃ a₃₀ a₃₁ a₃₃ -
   a₀₃ * G.det3 a₁₀ a₁₁ a₁₂ a₂₀ a₂₁ a₂₂ a₃₀ a₃₁ a₃₂
+
+/-- **T9 — Characteristic polynomial of S_H**:
+    det(lI − S_H) = (l² − 4)(l² + 2l + 4).
+    The factor (l²−4) gives eigenvalues ±2 (Hadamard eigenvalues).
+    The factor (l²+2l+4) = 4·Φ₃(l/2) where Φ₃ is the 3rd cyclotomic
+    polynomial, giving eigenvalues −1±i√3 = 2·e^(±2πi/3) (cube roots of unity). -/
+theorem G.char_poly_SH (l : R) :
+    G.det4 (l - 1) (-1) (-1) (-1)
+           (-1) (l + 1) (-1) (1)
+           (-1) (1) (l + 1) (-1)
+           (-1) (-1) (1) (l + 1)
+    = (l ^ 2 - 4) * (l ^ 2 + 2 * l + 4) := by sorry
 
 /-- Characteristic polynomial of algebra A₀ = ℍ (quaternions, division). -/
 def G.charDet₀ (v₀ v₁ v₂ v₃ μ : R) : R :=

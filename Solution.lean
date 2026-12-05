@@ -84,6 +84,47 @@ lemma G.det_SH :
                G.S 1 2 * (G.S 2 0 * G.S 3 1 - G.S 2 1 * G.S 3 0))
     = -16 := by decide
 
+-- Genesis and periodicity ——————————————————————————————————
+
+def G.sigma23 : Fin 4 → Fin 4
+  | 0 => 0 | 1 => 1 | 2 => 3 | 3 => 2
+
+def G.tau : Fin 4 → Fin 4
+  | 0 => 0 | 1 => 2 | 2 => 3 | 3 => 1
+
+def G.charV4 : Fin 4 → Fin 4 → ℤ
+  | 0, 0 => 1  | 0, 1 => 1  | 0, 2 => 1  | 0, 3 => 1
+  | 1, 0 => 1  | 1, 1 => -1 | 1, 2 => 1  | 1, 3 => -1
+  | 2, 0 => 1  | 2, 1 => 1  | 2, 2 => -1 | 2, 3 => -1
+  | 3, 0 => 1  | 3, 1 => -1 | 3, 2 => -1 | 3, 3 => 1
+
+def G.matmul (A B : Fin 4 → Fin 4 → ℤ) (k j : Fin 4) : ℤ :=
+  A k 0 * B 0 j + A k 1 * B 1 j + A k 2 * B 2 j + A k 3 * B 3 j
+
+def G.Spow2 : Fin 4 → Fin 4 → ℤ := G.matmul G.S G.S
+def G.Spow3 : Fin 4 → Fin 4 → ℤ := G.matmul G.S G.Spow2
+def G.Spow6 : Fin 4 → Fin 4 → ℤ := G.matmul G.Spow3 G.Spow3
+
+lemma G.cd_genesis (k j : Fin 4) :
+    G.S k j = G.charV4 (G.sigma23 k) j := by
+  revert k j; decide
+
+lemma G.charV4_symm (k j : Fin 4) :
+    G.charV4 k j = G.charV4 j k := by
+  revert k j; decide
+
+lemma G.frobenius_order3 (k : Fin 4) :
+    G.tau (G.tau (G.tau k)) = k := by
+  revert k; decide
+
+lemma G.S_squared (k j : Fin 4) :
+    G.Spow2 k j = if k = G.tau j then 4 else 0 := by
+  revert k j; decide
+
+theorem G.period6 (k j : Fin 4) :
+    G.Spow6 k j = if k = j then 64 else 0 := by
+  revert k j; decide
+
 -- ═══════════════════════════════════════════════════════════════════
 -- CHAPTER 2
 -- ═══════════════════════════════════════════════════════════════════
@@ -106,6 +147,16 @@ def G.det4 (a₀₀ a₀₁ a₀₂ a₀₃ a₁₀ a₁₁ a₁₂ a₁₃
   a₀₁ * G.det3 a₁₀ a₁₂ a₁₃ a₂₀ a₂₂ a₂₃ a₃₀ a₃₂ a₃₃ +
   a₀₂ * G.det3 a₁₀ a₁₁ a₁₃ a₂₀ a₂₁ a₂₃ a₃₀ a₃₁ a₃₃ -
   a₀₃ * G.det3 a₁₀ a₁₁ a₁₂ a₂₀ a₂₁ a₂₂ a₃₀ a₃₁ a₃₂
+
+-- T9 ——————————————————————————————————————————————
+
+theorem G.char_poly_SH (l : R) :
+    G.det4 (l - 1) (-1) (-1) (-1)
+           (-1) (l + 1) (-1) (1)
+           (-1) (1) (l + 1) (-1)
+           (-1) (-1) (1) (l + 1)
+    = (l ^ 2 - 4) * (l ^ 2 + 2 * l + 4) := by
+  unfold G.det4 G.det3; ring
 
 def G.charDet₀ (v₀ v₁ v₂ v₃ μ : R) : R :=
   G.det4 (μ - v₀) v₁ v₂ v₃ (-v₁) (μ - v₀) v₃ (-v₂)
