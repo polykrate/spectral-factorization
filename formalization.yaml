@@ -16,29 +16,41 @@ project:
     of order 4. The main theorem: for all k in {0,1,2,3} and all elements of a
     commutative ring R, det(μI − L_v^(k)) = (μ² − 2v₀μ + ĥ₀(v))(μ² − 2v₀μ + ĥ_k(v)),
     where ĥ_k are the Walsh–Hadamard transform of the squared coordinates, and
-    the transform matrix S_H is the unique non-symmetric Hadamard matrix of order 4.
-    40 theorems over a generic CommRing R, all proved by the ring tactic. Includes
-    spectral factorization (4 algebras + parametric), Walsh and Parseval identities,
-    determinant factorization, Euler four-square and Degen eight-square composition
-    identities, right-multiplication factorization, Clifford relations for the
-    quaternion algebra, transposed-doubling determinant, and spectral gap decomposition
-    as sums of squares. There are exactly 4 reduced Latin squares of order 4
-    (McKay–Meynert–Myrvold, 2007); this submission covers all four, giving a
-    complete classification of the spectral behavior of this family.
+    the transform matrix S_H is the unique non-symmetric normalized Hadamard matrix of order 4 (first row and column all +1), up to transposition.
+    12 core theorems over a generic CommRing R, all proved by the ring tactic.
+    The core submission covers: spectral factorization (4 algebras), spectral
+    inversion (inverse WHT) and Parseval, Minkowski emergence and spectral floor,
+    quaternion associativity and A₁ non-associativity, Cayley-Hamilton for A₁,
+    and Hamilton's i²=j²=k²=-1.
+    An additional 29 corollaries are provided in companion files
+    Corollaries.lean / CorollariesSol.lean (not Palomar-registered).
+    These include: composition norms (ℂ, ℍ, 𝕆), determinant structure,
+    spectral gaps, Pythagorean decomposition, the characteristic polynomial
+    P(x;v) = Prod(x - h_k), Walsh sum, Cayley-Hamilton for ℍ,
+    det factorizations for A₁/A₂/A₃, full Hadamard orthogonality S_H·S_Hᵀ=4I,
+    chirality witness, S₃ symmetry (Weyl group action), spectral gap differences,
+    asymmetry SOS identity, and the first inequality theorems (spectral floor
+    ĥ_k ≥ η and timelike positivity) over an ordered CommRing
+    ([CommRing R] [LinearOrder R] [IsStrictOrderedRing R]).
+    There are exactly 4 reduced Latin squares of order 4 (McKay–Meynert–Myrvold,
+    2007); this submission covers all four. The enumeration of reduced Latin
+    squares is established by McKay et al. and is not reproved here.
 
 classification:
   arxiv: [math.RA, math.CO]
   msc2020: ["15A15", "05B15", "11E25"]
 
 result:
-  name: spectral_factorization_param
+  name: spectral_factorization_quasigroup_algebras
   statement: >
-    For all k ∈ {0,1,2,3} and all v₀,v₁,v₂,v₃,μ in a commutative ring R,
-    det(μI − L_v^(k)) = (μ² − 2v₀μ + ĥ₀(v)) · (μ² − 2v₀μ + ĥ_k(v)),
-    where L_v^(k) is the left-multiplication matrix of the algebra defined by
-    the k-th reduced Latin square of order 4, and ĥ_k(v) = Σ_j S_H[k,j]·v_j²
-    is the Walsh–Hadamard transform of the squared coordinate vector.
-  compared_declaration: Genos.spectral_factorization_param
+    The spectral factorization det(μI − L_v^(k)) = (μ² − 2v₀μ + ĥ₀(v)) · (μ² − 2v₀μ + ĥ_k(v))
+    extends uniformly from the group algebra A₀ ≅ ℍ (twisted group algebra of V₄)
+    to the three quasigroup algebras A₁, A₂, A₃ (built from ℤ₄ Latin-square
+    labelings), with the same organizing matrix S_H — the character table of V₄.
+    This extension to non-group algebras is the central novelty; it does not
+    follow from classical representation theory (Frobenius, Dedekind). All
+    identities are proved over a generic CommRing R by the ring tactic.
+  compared_declaration: Genos.spectral_factorization_A1
   axioms: [propext, Classical.choice, Quot.sound]
   sorries: 0
   scope_limitations: >
@@ -48,6 +60,16 @@ result:
     only; whether it extends to higher orders is an open question.
 
 sources:
+  - title: "Spectral factorization of Latin-square algebras"
+    authors: [Polykrate]
+    year: 2026
+    identifier: "This repository (first formalization)"
+    relationship: first-formalized-here
+    note: >
+      The spectral factorization for all four reduced Latin squares of order 4,
+      and in particular its extension from the quaternion algebra A₀ to the
+      quasigroup algebras A₁, A₂, A₃, is first established in this repository.
+      No prior source for this result has been identified.
   - title: "Novae demonstrationes circa resolutionem numerorum in quadrata"
     authors: [Leonhard Euler]
     year: 1748
@@ -55,7 +77,7 @@ sources:
     relationship: independently-proves
     note: >
       Euler's four-square identity: the sum of four squares is multiplicative.
-      Our theorem Genos.euler_four_square independently proves this classical
+      Our corollary Genos.euler_four_square independently proves this classical
       result by the ring tactic over a generic CommRing R. The Brahmagupta
       two-square identity (Genos.brahmagupta_two_square, ~246 BC) and Degen's
       eight-square identity (Genos.degen_eight_square, 1818) are likewise
@@ -79,11 +101,13 @@ sources:
     note: >
       Frobenius proved that the group determinant of any finite group factors
       into irreducible polynomials corresponding to irreducible representations.
-      For the abelian group V₄, this gives a factorization into four linear
-      factors over ℂ. Our factorization into two quadratics over a generic
-      CommRing R is a refinement for A₀ = ℍ. The extension to the non-group
-      algebras A₁, A₂, A₃ goes beyond Frobenius's framework, as these are
-      quasigroup algebras, not group algebras.
+      For the abelian group V₄, this gives a factorization of the ordinary
+      group algebra's determinant into four linear factors over ℂ. Our algebra
+      A₀ ≅ ℍ is the twisted group algebra of V₄ (not the ordinary one), so
+      our factorization into two quadratics over a generic CommRing R is
+      analogous to, but not a direct corollary of, Frobenius's result.
+      The extension to the non-group algebras A₁, A₂, A₃ goes beyond
+      Frobenius's framework entirely, as these are quasigroup algebras.
   - title: "Quasialgebra structure of the octonions"
     authors: [Helena Albuquerque, Shahn Majid]
     year: 1999
@@ -107,6 +131,17 @@ sources:
     relationship: background
     note: >
       Enumeration of reduced Latin squares. Confirms there are exactly 4 of order 4.
+
+  - title: "Mathlib: Quaternion.normSq_mul and related composition identities"
+    authors: [Mathlib contributors]
+    identifier: "leanprover-community/mathlib4"
+    relationship: related-formalization
+    note: >
+      Mathlib contains generic CommRing formalizations of Euler's four-square
+      identity (via Quaternion.normSq_mul), Brahmagupta's two-square identity,
+      and related composition identities. Our versions arise as direct
+      corollaries of the spectral factorization and are included to demonstrate
+      its explanatory power, not as independent contributions.
 
 automation:
   methods:
