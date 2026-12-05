@@ -55,23 +55,23 @@ sources:
     type: article
     authors: ["Leonhard Euler"]
     id: "Novi Commentarii 1 (1748), 75–101"
-    relationship: independently-proves
+    relationship: background
     note: >-
-      Euler's four-square identity.  Our G.euler_four_square independently
-      proves this classical result as a corollary of the spectral
-      factorization.  Mathlib already contains this identity as
-      sum_four_sq_mul_sum_four_sq; we include it to show that the spectral
-      framework recovers it, not as a novel formalization.
+      Euler's four-square identity (1748).  Our G.euler_four_square recovers
+      this classical result as a corollary of the spectral factorization.
+      Mathlib already contains this identity as sum_four_sq_mul_sum_four_sq.
+      Included to show the spectral framework recovers it, not as a novel
+      formalization.
 
   - title: "On quaternions"
     type: article
     authors: ["William Rowan Hamilton"]
     id: "Philosophical Magazine 25 (1843), 489–495"
-    relationship: independently-proves
+    relationship: background
     note: >-
-      Hamilton's i²=j²=k²=−1.  Our G.hamilton_ijk and G.quaternion_associativity
-      independently verify these relations in the algebra A₀ built from the
-      Cayley table of V₄.
+      Hamilton's quaternion algebra (1843).  Our G.hamilton_ijk and
+      G.quaternion_associativity verify that algebra A₀ built from the Cayley
+      table of V₄ reproduces Hamilton's classical relations i²=j²=k²=−1.
 
   - title: "Über die Primfactoren der Gruppendeterminante"
     type: article
