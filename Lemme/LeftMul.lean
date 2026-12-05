@@ -1,6 +1,6 @@
 module
 
-import Genos.Core
+import Lemme.Core
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.FinCases
 import Mathlib.Data.Fintype.Basic

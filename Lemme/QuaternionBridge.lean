@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Tactic.Ring
 public import Mathlib.Algebra.Quaternion
+public import Lemme.Corollaries
 
 /-!
 # Quaternion Bridge
@@ -19,18 +20,7 @@ public section
 
 variable {R : Type*} [CommRing R]
 
--- ═══════════════════════════════════════════════════════════════════
--- Genos quaternion product (copy from Challenge.lean for independence)
--- ═══════════════════════════════════════════════════════════════════
-
-def Genos.qmul₀ (u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃ : R) : R :=
-    u₀*w₀ - u₁*w₁ - u₂*w₂ - u₃*w₃
-def Genos.qmul₁ (u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃ : R) : R :=
-    u₀*w₁ + u₁*w₀ + u₂*w₃ - u₃*w₂
-def Genos.qmul₂ (u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃ : R) : R :=
-    u₀*w₂ - u₁*w₃ + u₂*w₀ + u₃*w₁
-def Genos.qmul₃ (u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃ : R) : R :=
-    u₀*w₃ + u₁*w₂ - u₂*w₁ + u₃*w₀
+-- Genos.qmul₀–₃ imported from Lemme.Corollaries
 
 -- ═══════════════════════════════════════════════════════════════════
 -- The bridge: Genos product = Mathlib Quaternion product
@@ -51,32 +41,32 @@ theorem Genos.qmul_eq_quaternion_mul (u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃ : 
                  (Genos.qmul₂ u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃)
                  (Genos.qmul₃ u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃) =
     Genos.toQuat u₀ u₁ u₂ u₃ * Genos.toQuat w₀ w₁ w₂ w₃ := by
-  simp only [Genos.toQuat, Genos.qmul₀, Genos.qmul₁, Genos.qmul₂, Genos.qmul₃]
+  unfold Genos.toQuat Genos.qmul₀ Genos.qmul₁ Genos.qmul₂ Genos.qmul₃
   ext <;> simp [QuaternionAlgebra.mk_mul_mk] <;> ring
 
 /-- Component-wise: the real part of the quaternion product. -/
 theorem Genos.qmul₀_eq_re (u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃ : R) :
     Genos.qmul₀ u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃ =
     (Genos.toQuat u₀ u₁ u₂ u₃ * Genos.toQuat w₀ w₁ w₂ w₃).re := by
-  simp [Genos.toQuat, Genos.qmul₀, QuaternionAlgebra.mk_mul_mk]; ring
+  unfold Genos.toQuat Genos.qmul₀; simp [QuaternionAlgebra.mk_mul_mk]; ring
 
 /-- Component-wise: the i-part of the quaternion product. -/
 theorem Genos.qmul₁_eq_imI (u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃ : R) :
     Genos.qmul₁ u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃ =
     (Genos.toQuat u₀ u₁ u₂ u₃ * Genos.toQuat w₀ w₁ w₂ w₃).imI := by
-  simp [Genos.toQuat, Genos.qmul₁, QuaternionAlgebra.mk_mul_mk]; ring
+  unfold Genos.toQuat Genos.qmul₁; simp [QuaternionAlgebra.mk_mul_mk]; ring
 
 /-- Component-wise: the j-part of the quaternion product. -/
 theorem Genos.qmul₂_eq_imJ (u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃ : R) :
     Genos.qmul₂ u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃ =
     (Genos.toQuat u₀ u₁ u₂ u₃ * Genos.toQuat w₀ w₁ w₂ w₃).imJ := by
-  simp [Genos.toQuat, Genos.qmul₂, QuaternionAlgebra.mk_mul_mk]; ring
+  unfold Genos.toQuat Genos.qmul₂; simp [QuaternionAlgebra.mk_mul_mk]; ring
 
 /-- Component-wise: the k-part of the quaternion product. -/
 theorem Genos.qmul₃_eq_imK (u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃ : R) :
     Genos.qmul₃ u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃ =
     (Genos.toQuat u₀ u₁ u₂ u₃ * Genos.toQuat w₀ w₁ w₂ w₃).imK := by
-  simp [Genos.toQuat, Genos.qmul₃, QuaternionAlgebra.mk_mul_mk]
+  unfold Genos.toQuat Genos.qmul₃; simp [QuaternionAlgebra.mk_mul_mk]
 
 /-- The norm of the Genos product equals Mathlib's normSq. -/
 theorem Genos.euler_eq_normSq (u₀ u₁ u₂ u₃ : R) :

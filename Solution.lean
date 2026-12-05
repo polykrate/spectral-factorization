@@ -1,43 +1,91 @@
 module
 
-/-
-Solution.lean — all proofs (0 sorry).
-Every sorry from Challenge.lean is discharged here.
-
-Both files define all constants inline (self-contained).
-Proof strategies:
-- Chapter 1 (ℤ, Fin 4): `fin_cases` + `decide`.
-- Chapter 2 (CommRing R): `unfold ... ; ring`.
-- Chapter 3: `unfold ... ; ring` / `norm_num`.
--/
-
 public import Mathlib.Tactic.Ring
-public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.FinCases
-public import Mathlib.Data.Fintype.Basic
+
+/-!
+# Spectral Factorization — Solution (0 sorry)
+
+Every `sorry` stub from `Challenge.lean` is replaced here by a machine-checked proof.
+The file is self-contained: it repeats every definition so it compiles independently.
+-/
 
 public section
 
 -- ═══════════════════════════════════════════════════════════════════
--- DEFINITIONS  —  Chapter 1 (over ℤ and Fin 4)
+-- PROLOGUE
 -- ═══════════════════════════════════════════════════════════════════
 
-def G.S : Fin 4 → Fin 4 → ℤ
-  | 0, 0 =>  1 | 0, 1 =>  1 | 0, 2 =>  1 | 0, 3 =>  1
-  | 1, 0 =>  1 | 1, 1 => -1 | 1, 2 =>  1 | 1, 3 => -1
-  | 2, 0 =>  1 | 2, 1 => -1 | 2, 2 => -1 | 2, 3 =>  1
-  | 3, 0 =>  1 | 3, 1 =>  1 | 3, 2 => -1 | 3, 3 => -1
+def CD.conj₂ : Fin 2 → ℤ
+  | 0 => 1 | 1 => -1
 
-def G.twoA (i j : Fin 4) : ℤ := G.S i j - G.S j i
+def CD.eps₀ : Fin 1 → Fin 1 → ℤ
+  | 0, 0 => 1
 
-def G.V4 : Fin 4 → Fin 4 → Fin 4
-  | 0, 0 => 0 | 0, 1 => 1 | 0, 2 => 2 | 0, 3 => 3
-  | 1, 0 => 1 | 1, 1 => 0 | 1, 2 => 3 | 1, 3 => 2
+def CD.eps₁ : Fin 2 → Fin 2 → ℤ
+  | 0, 0 => 1  | 0, 1 => 1
+  | 1, 0 => 1  | 1, 1 => -1
+
+def CD.eps₂ : Fin 4 → Fin 4 → ℤ
+  | 0, 0 => 1  | 0, 1 => 1  | 0, 2 => 1  | 0, 3 => 1
+  | 1, 0 => 1  | 1, 1 => -1 | 1, 2 => 1  | 1, 3 => -1
+  | 2, 0 => 1  | 2, 1 => -1 | 2, 2 => -1 | 2, 3 => 1
+  | 3, 0 => 1  | 3, 1 => 1  | 3, 2 => -1 | 3, 3 => -1
+
+def CD.xor₄ : Fin 4 → Fin 4 → Fin 4
+  | 0, j => j | 1, 0 => 1 | 1, 1 => 0 | 1, 2 => 3 | 1, 3 => 2
   | 2, 0 => 2 | 2, 1 => 3 | 2, 2 => 0 | 2, 3 => 1
   | 3, 0 => 3 | 3, 1 => 2 | 3, 2 => 1 | 3, 3 => 0
 
+theorem CD.first_principle :
+    (∀ k a b : Fin 4, CD.eps₂ k (CD.xor₄ a b) = CD.eps₂ k a * CD.eps₂ k b) ∧
+    (CD.eps₂ 1 2 ≠ CD.eps₂ 2 1) := by decide
+
 -- ═══════════════════════════════════════════════════════════════════
--- DEFINITIONS  —  Chapters 2–3 (over any CommRing R)
+-- CHAPTER 1
+-- ═══════════════════════════════════════════════════════════════════
+
+def G.S : Fin 4 → Fin 4 → ℤ := CD.eps₂
+def G.V4 : Fin 4 → Fin 4 → Fin 4 := CD.xor₄
+def G.twoA (i j : Fin 4) : ℤ := G.S i j - G.S j i
+
+theorem G.row_orthogonality (k l : Fin 4) :
+    G.S k 0 * G.S l 0 + G.S k 1 * G.S l 1 +
+    G.S k 2 * G.S l 2 + G.S k 3 * G.S l 3 =
+    if k = l then 4 else 0 := by
+  revert k l; decide
+
+theorem G.column_group :
+    ∀ (l i j : Fin 4), G.S l i * G.S l j = G.S l (G.V4 i j) := by
+  decide
+
+theorem G.chirality : G.S 1 2 ≠ G.S 2 1 := by decide
+
+lemma G.col_orthogonality (i j : Fin 4) :
+    G.S 0 i * G.S 0 j + G.S 1 i * G.S 1 j +
+    G.S 2 i * G.S 2 j + G.S 3 i * G.S 3 j =
+    if i = j then 4 else 0 := by
+  revert i j; decide
+
+lemma G.levi_civita :
+    G.twoA 1 2 = 2 ∧ G.twoA 2 3 = 2 ∧ G.twoA 3 1 = 2 := by decide
+
+lemma G.det_SH :
+    G.S 0 0 * (G.S 1 1 * (G.S 2 2 * G.S 3 3 - G.S 2 3 * G.S 3 2) -
+               G.S 1 2 * (G.S 2 1 * G.S 3 3 - G.S 2 3 * G.S 3 1) +
+               G.S 1 3 * (G.S 2 1 * G.S 3 2 - G.S 2 2 * G.S 3 1)) -
+    G.S 0 1 * (G.S 1 0 * (G.S 2 2 * G.S 3 3 - G.S 2 3 * G.S 3 2) -
+               G.S 1 2 * (G.S 2 0 * G.S 3 3 - G.S 2 3 * G.S 3 0) +
+               G.S 1 3 * (G.S 2 0 * G.S 3 2 - G.S 2 2 * G.S 3 0)) +
+    G.S 0 2 * (G.S 1 0 * (G.S 2 1 * G.S 3 3 - G.S 2 3 * G.S 3 1) -
+               G.S 1 1 * (G.S 2 0 * G.S 3 3 - G.S 2 3 * G.S 3 0) +
+               G.S 1 3 * (G.S 2 0 * G.S 3 1 - G.S 2 1 * G.S 3 0)) -
+    G.S 0 3 * (G.S 1 0 * (G.S 2 1 * G.S 3 2 - G.S 2 2 * G.S 3 1) -
+               G.S 1 1 * (G.S 2 0 * G.S 3 2 - G.S 2 2 * G.S 3 0) +
+               G.S 1 2 * (G.S 2 0 * G.S 3 1 - G.S 2 1 * G.S 3 0))
+    = -16 := by decide
+
+-- ═══════════════════════════════════════════════════════════════════
+-- CHAPTER 2
 -- ═══════════════════════════════════════════════════════════════════
 
 variable {R : Type*} [CommRing R]
@@ -82,52 +130,16 @@ def G.A1mul₁ (v₀ v₁ v₂ v₃ w₀ w₁ w₂ w₃ : R) : R := v₁*w₀ + 
 def G.A1mul₂ (v₀ v₁ v₂ v₃ w₀ w₁ w₂ w₃ : R) : R := v₂*w₀ - v₁*w₁ + v₀*w₂ - v₃*w₃
 def G.A1mul₃ (v₀ v₁ v₂ v₃ w₀ w₁ w₂ w₃ : R) : R := v₃*w₀ - v₂*w₁ + v₁*w₂ + v₀*w₃
 
-def G.P (u : R) : R := 27 * u^5 - 133 * u^4 + 206 * u^3 - 106 * u^2 + 39 * u - 1
+def G.delta1_00 (v₀ v₁ v₂ v₃ : R) : R := 0
+def G.delta1_01 (v₀ v₁ v₂ v₃ : R) : R := v₁ + v₃
+def G.delta1_02 (v₀ v₁ v₂ v₃ : R) : R := 0
+def G.delta1_03 (v₀ v₁ v₂ v₃ : R) : R := -(v₁ + v₃)
+def G.delta1_20 (v₀ v₁ v₂ v₃ : R) : R := 0
+def G.delta1_21 (v₀ v₁ v₂ v₃ : R) : R := -(v₁ + v₃)
+def G.delta1_22 (v₀ v₁ v₂ v₃ : R) : R := 0
+def G.delta1_23 (v₀ v₁ v₂ v₃ : R) : R := v₁ + v₃
 
--- ═══════════════════════════════════════════════════════════════════
---   CHAPTER 1 : THE SIGN MATRIX  — fin_cases + decide
--- ═══════════════════════════════════════════════════════════════════
-
-theorem G.row_orthogonality (k l : Fin 4) :
-    G.S k 0 * G.S l 0 + G.S k 1 * G.S l 1 +
-    G.S k 2 * G.S l 2 + G.S k 3 * G.S l 3 =
-    if k = l then 4 else 0 := by
-  fin_cases k <;> fin_cases l <;> decide
-
-lemma G.col_orthogonality (i j : Fin 4) :
-    G.S 0 i * G.S 0 j + G.S 1 i * G.S 1 j +
-    G.S 2 i * G.S 2 j + G.S 3 i * G.S 3 j =
-    if i = j then 4 else 0 := by
-  fin_cases i <;> fin_cases j <;> decide
-
-theorem G.column_group :
-    ∀ (l i j : Fin 4), G.S l i * G.S l j = G.S l (G.V4 i j) := by
-  intro l i j
-  fin_cases l <;> fin_cases i <;> fin_cases j <;> decide
-
-theorem G.chirality : G.S 1 2 ≠ G.S 2 1 := by decide
-
-lemma G.levi_civita :
-    G.twoA 1 2 = 2 ∧ G.twoA 2 3 = 2 ∧ G.twoA 3 1 = 2 := by decide
-
-lemma G.det_SH :
-    G.S 0 0 * (G.S 1 1 * (G.S 2 2 * G.S 3 3 - G.S 2 3 * G.S 3 2) -
-               G.S 1 2 * (G.S 2 1 * G.S 3 3 - G.S 2 3 * G.S 3 1) +
-               G.S 1 3 * (G.S 2 1 * G.S 3 2 - G.S 2 2 * G.S 3 1)) -
-    G.S 0 1 * (G.S 1 0 * (G.S 2 2 * G.S 3 3 - G.S 2 3 * G.S 3 2) -
-               G.S 1 2 * (G.S 2 0 * G.S 3 3 - G.S 2 3 * G.S 3 0) +
-               G.S 1 3 * (G.S 2 0 * G.S 3 2 - G.S 2 2 * G.S 3 0)) +
-    G.S 0 2 * (G.S 1 0 * (G.S 2 1 * G.S 3 3 - G.S 2 3 * G.S 3 1) -
-               G.S 1 1 * (G.S 2 0 * G.S 3 3 - G.S 2 3 * G.S 3 0) +
-               G.S 1 3 * (G.S 2 0 * G.S 3 1 - G.S 2 1 * G.S 3 0)) -
-    G.S 0 3 * (G.S 1 0 * (G.S 2 1 * G.S 3 2 - G.S 2 2 * G.S 3 1) -
-               G.S 1 1 * (G.S 2 0 * G.S 3 2 - G.S 2 2 * G.S 3 0) +
-               G.S 1 2 * (G.S 2 0 * G.S 3 1 - G.S 2 1 * G.S 3 0))
-    = -16 := by decide
-
--- ═══════════════════════════════════════════════════════════════════
---   CHAPTER 2 : SPECTRAL ALGEBRA  — unfold ... ; ring
--- ═══════════════════════════════════════════════════════════════════
+-- T4 ——————————————————————————————————————————————
 
 theorem G.spectral_factorization (v₀ v₁ v₂ v₃ μ : R) :
     G.charDet₀ v₀ v₁ v₂ v₃ μ =
@@ -146,35 +158,7 @@ theorem G.spectral_factorization (v₀ v₁ v₂ v₃ μ : R) :
   · unfold G.charDet₂ G.det4 G.det3 G.h₀ G.h₂; ring
   · unfold G.charDet₃ G.det4 G.det3 G.h₀ G.h₃; ring
 
-lemma G.walsh_sum (v₀ v₁ v₂ v₃ : R) :
-    G.h₀ v₀ v₁ v₂ v₃ + G.h₁ v₀ v₁ v₂ v₃ +
-    G.h₂ v₀ v₁ v₂ v₃ + G.h₃ v₀ v₁ v₂ v₃ = 4 * v₀ ^ 2 := by
-  unfold G.h₀ G.h₁ G.h₂ G.h₃; ring
-
-lemma G.signature (v₀ v₁ v₂ v₃ : R) :
-    G.h₁ v₀ v₁ v₂ v₃ + G.h₂ v₀ v₁ v₂ v₃ +
-    G.h₃ v₀ v₁ v₂ v₃ - G.h₀ v₀ v₁ v₂ v₃ =
-    2 * (v₀ ^ 2 - v₁ ^ 2 - v₂ ^ 2 - v₃ ^ 2) := by
-  unfold G.h₀ G.h₁ G.h₂ G.h₃; ring
-
-lemma G.parseval (v₀ v₁ v₂ v₃ : R) :
-    (G.h₀ v₀ v₁ v₂ v₃)^2 + (G.h₁ v₀ v₁ v₂ v₃)^2 +
-    (G.h₂ v₀ v₁ v₂ v₃)^2 + (G.h₃ v₀ v₁ v₂ v₃)^2 =
-    4 * (v₀^4 + v₁^4 + v₂^4 + v₃^4) := by
-  unfold G.h₀ G.h₁ G.h₂ G.h₃; ring
-
-lemma G.column_sum (j : Fin 4) :
-    G.S 0 j + G.S 1 j + G.S 2 j + G.S 3 j =
-    if j = 0 then 4 else 0 := by
-  fin_cases j <;> decide
-
-lemma G.decomposition (v₀ v₁ v₂ v₃ : R) :
-    G.h₁ v₀ v₁ v₂ v₃ - (v₀^2 - v₁^2 - v₂^2 - v₃^2) = 2 * v₂ ^ 2 ∧
-    G.h₂ v₀ v₁ v₂ v₃ - (v₀^2 - v₁^2 - v₂^2 - v₃^2) = 2 * v₃ ^ 2 ∧
-    G.h₃ v₀ v₁ v₂ v₃ - (v₀^2 - v₁^2 - v₂^2 - v₃^2) = 2 * v₁ ^ 2 := by
-  constructor; · unfold G.h₁; ring
-  constructor; · unfold G.h₂; ring
-  · unfold G.h₃; ring
+-- T5 ——————————————————————————————————————————————
 
 theorem G.euler_four_square (u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃ : R) :
     (G.qmul₀ u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃) ^ 2 +
@@ -183,6 +167,8 @@ theorem G.euler_four_square (u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃ : R) :
     (G.qmul₃ u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃) ^ 2 =
     (u₀^2 + u₁^2 + u₂^2 + u₃^2) * (w₀^2 + w₁^2 + w₂^2 + w₃^2) := by
   unfold G.qmul₀ G.qmul₁ G.qmul₂ G.qmul₃; ring
+
+-- T6 ——————————————————————————————————————————————
 
 theorem G.quaternion_associativity (a₀ a₁ a₂ a₃ b₀ b₁ b₂ b₃ c₀ c₁ c₂ c₃ : R) :
     let ab₀ := G.qmul₀ a₀ a₁ a₂ a₃ b₀ b₁ b₂ b₃
@@ -201,10 +187,62 @@ theorem G.quaternion_associativity (a₀ a₁ a₂ a₃ b₀ b₁ b₂ b₃ c₀
     G.qmul₂ a₀ a₁ a₂ a₃ bc₀ bc₁ bc₂ bc₃ ∧
     G.qmul₃ ab₀ ab₁ ab₂ ab₃ c₀ c₁ c₂ c₃ =
     G.qmul₃ a₀ a₁ a₂ a₃ bc₀ bc₁ bc₂ bc₃ := by
-  constructor; · unfold G.qmul₀ G.qmul₁ G.qmul₂ G.qmul₃; ring
-  constructor; · unfold G.qmul₀ G.qmul₁ G.qmul₂ G.qmul₃; ring
-  constructor; · unfold G.qmul₀ G.qmul₁ G.qmul₂ G.qmul₃; ring
-  · unfold G.qmul₀ G.qmul₁ G.qmul₂ G.qmul₃; ring
+  constructor
+  · show G.qmul₀ (G.qmul₀ a₀ a₁ a₂ a₃ b₀ b₁ b₂ b₃) (G.qmul₁ a₀ a₁ a₂ a₃ b₀ b₁ b₂ b₃)
+         (G.qmul₂ a₀ a₁ a₂ a₃ b₀ b₁ b₂ b₃) (G.qmul₃ a₀ a₁ a₂ a₃ b₀ b₁ b₂ b₃) c₀ c₁ c₂ c₃ =
+         G.qmul₀ a₀ a₁ a₂ a₃ (G.qmul₀ b₀ b₁ b₂ b₃ c₀ c₁ c₂ c₃) (G.qmul₁ b₀ b₁ b₂ b₃ c₀ c₁ c₂ c₃)
+         (G.qmul₂ b₀ b₁ b₂ b₃ c₀ c₁ c₂ c₃) (G.qmul₃ b₀ b₁ b₂ b₃ c₀ c₁ c₂ c₃)
+    unfold G.qmul₀ G.qmul₁ G.qmul₂ G.qmul₃; ring
+  constructor
+  · show G.qmul₁ (G.qmul₀ a₀ a₁ a₂ a₃ b₀ b₁ b₂ b₃) (G.qmul₁ a₀ a₁ a₂ a₃ b₀ b₁ b₂ b₃)
+         (G.qmul₂ a₀ a₁ a₂ a₃ b₀ b₁ b₂ b₃) (G.qmul₃ a₀ a₁ a₂ a₃ b₀ b₁ b₂ b₃) c₀ c₁ c₂ c₃ =
+         G.qmul₁ a₀ a₁ a₂ a₃ (G.qmul₀ b₀ b₁ b₂ b₃ c₀ c₁ c₂ c₃) (G.qmul₁ b₀ b₁ b₂ b₃ c₀ c₁ c₂ c₃)
+         (G.qmul₂ b₀ b₁ b₂ b₃ c₀ c₁ c₂ c₃) (G.qmul₃ b₀ b₁ b₂ b₃ c₀ c₁ c₂ c₃)
+    unfold G.qmul₀ G.qmul₁ G.qmul₂ G.qmul₃; ring
+  constructor
+  · show G.qmul₂ (G.qmul₀ a₀ a₁ a₂ a₃ b₀ b₁ b₂ b₃) (G.qmul₁ a₀ a₁ a₂ a₃ b₀ b₁ b₂ b₃)
+         (G.qmul₂ a₀ a₁ a₂ a₃ b₀ b₁ b₂ b₃) (G.qmul₃ a₀ a₁ a₂ a₃ b₀ b₁ b₂ b₃) c₀ c₁ c₂ c₃ =
+         G.qmul₂ a₀ a₁ a₂ a₃ (G.qmul₀ b₀ b₁ b₂ b₃ c₀ c₁ c₂ c₃) (G.qmul₁ b₀ b₁ b₂ b₃ c₀ c₁ c₂ c₃)
+         (G.qmul₂ b₀ b₁ b₂ b₃ c₀ c₁ c₂ c₃) (G.qmul₃ b₀ b₁ b₂ b₃ c₀ c₁ c₂ c₃)
+    unfold G.qmul₀ G.qmul₁ G.qmul₂ G.qmul₃; ring
+  · show G.qmul₃ (G.qmul₀ a₀ a₁ a₂ a₃ b₀ b₁ b₂ b₃) (G.qmul₁ a₀ a₁ a₂ a₃ b₀ b₁ b₂ b₃)
+         (G.qmul₂ a₀ a₁ a₂ a₃ b₀ b₁ b₂ b₃) (G.qmul₃ a₀ a₁ a₂ a₃ b₀ b₁ b₂ b₃) c₀ c₁ c₂ c₃ =
+         G.qmul₃ a₀ a₁ a₂ a₃ (G.qmul₀ b₀ b₁ b₂ b₃ c₀ c₁ c₂ c₃) (G.qmul₁ b₀ b₁ b₂ b₃ c₀ c₁ c₂ c₃)
+         (G.qmul₂ b₀ b₁ b₂ b₃ c₀ c₁ c₂ c₃) (G.qmul₃ b₀ b₁ b₂ b₃ c₀ c₁ c₂ c₃)
+    unfold G.qmul₀ G.qmul₁ G.qmul₂ G.qmul₃; ring
+
+-- L4–L12 ——————————————————————————————————————————————
+
+lemma G.walsh_sum (v₀ v₁ v₂ v₃ : R) :
+    G.h₀ v₀ v₁ v₂ v₃ + G.h₁ v₀ v₁ v₂ v₃ +
+    G.h₂ v₀ v₁ v₂ v₃ + G.h₃ v₀ v₁ v₂ v₃ = 4 * v₀ ^ 2 := by
+  unfold G.h₀ G.h₁ G.h₂ G.h₃; ring
+
+lemma G.parseval (v₀ v₁ v₂ v₃ : R) :
+    (G.h₀ v₀ v₁ v₂ v₃)^2 + (G.h₁ v₀ v₁ v₂ v₃)^2 +
+    (G.h₂ v₀ v₁ v₂ v₃)^2 + (G.h₃ v₀ v₁ v₂ v₃)^2 =
+    4 * (v₀^4 + v₁^4 + v₂^4 + v₃^4) := by
+  unfold G.h₀ G.h₁ G.h₂ G.h₃; ring
+
+lemma G.decomposition (v₀ v₁ v₂ v₃ : R) :
+    G.h₁ v₀ v₁ v₂ v₃ - (v₀^2 - v₁^2 - v₂^2 - v₃^2) = 2 * v₂ ^ 2 ∧
+    G.h₂ v₀ v₁ v₂ v₃ - (v₀^2 - v₁^2 - v₂^2 - v₃^2) = 2 * v₃ ^ 2 ∧
+    G.h₃ v₀ v₁ v₂ v₃ - (v₀^2 - v₁^2 - v₂^2 - v₃^2) = 2 * v₁ ^ 2 := by
+  refine ⟨?_, ?_, ?_⟩
+  · unfold G.h₁; ring
+  · unfold G.h₂; ring
+  · unfold G.h₃; ring
+
+lemma G.column_sum (j : Fin 4) :
+    G.S 0 j + G.S 1 j + G.S 2 j + G.S 3 j =
+    if j = 0 then 4 else 0 := by
+  revert j; decide
+
+lemma G.hamilton_ijk :
+    G.qmul₀ (0:R) 1 0 0 0 1 0 0 = (-1 : R) ∧
+    G.qmul₀ (0:R) 0 1 0 0 0 1 0 = (-1 : R) ∧
+    G.qmul₀ (0:R) 0 0 1 0 0 0 1 = (-1 : R) := by
+  refine ⟨?_, ?_, ?_⟩ <;> unfold G.qmul₀ <;> ring
 
 lemma G.nonassoc_witness :
     G.A1mul₂ 0 1 0 0
@@ -217,17 +255,48 @@ lemma G.nonassoc_witness :
     = (2 : R) := by
   unfold G.A1mul₀ G.A1mul₁ G.A1mul₂ G.A1mul₃; ring
 
-lemma G.hamilton_ijk :
-    G.qmul₀ (0:R) 1 0 0 0 1 0 0 = (-1 : R) ∧
-    G.qmul₀ (0:R) 0 1 0 0 0 1 0 = (-1 : R) ∧
-    G.qmul₀ (0:R) 0 0 1 0 0 0 1 = (-1 : R) := by
-  constructor; · unfold G.qmul₀; ring
-  constructor; · unfold G.qmul₀; ring
-  · unfold G.qmul₀; ring
+lemma G.split_zero_divisor :
+    G.h₁ (0:R) 1 1 0 = 0 ∧ G.h₀ (0:R) 1 1 0 = 2 := by
+  constructor
+  · unfold G.h₁; ring
+  · unfold G.h₀; ring
+
+lemma G.delta_nilpotent (v₀ v₁ v₂ v₃ : R) :
+    G.delta1_01 v₀ v₁ v₂ v₃ + G.delta1_21 v₀ v₁ v₂ v₃ = 0 ∧
+    G.delta1_03 v₀ v₁ v₂ v₃ + G.delta1_23 v₀ v₁ v₂ v₃ = 0 ∧
+    G.delta1_01 v₀ v₁ v₂ v₃ * G.delta1_01 v₀ v₁ v₂ v₃ +
+    G.delta1_03 v₀ v₁ v₂ v₃ * G.delta1_03 v₀ v₁ v₂ v₃ =
+    2 * (v₁ + v₃) ^ 2 ∧
+    G.h₀ v₀ v₁ v₂ v₃ - G.h₁ v₀ v₁ v₂ v₃ = 2 * (v₁ ^ 2 + v₃ ^ 2) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · unfold G.delta1_01 G.delta1_21; ring
+  · unfold G.delta1_03 G.delta1_23; ring
+  · unfold G.delta1_01 G.delta1_03; ring
+  · unfold G.h₀ G.h₁; ring
+
+lemma G.democratic_implies_equal (v₀ v₁ v₂ v₃ : R) :
+    G.h₁ v₀ v₁ v₂ v₃ = G.h₂ v₀ v₁ v₂ v₃ →
+    G.h₂ v₀ v₁ v₂ v₃ = G.h₃ v₀ v₁ v₂ v₃ →
+    2 * v₂ ^ 2 = 2 * v₃ ^ 2 ∧ 2 * v₃ ^ 2 = 2 * v₁ ^ 2 := by
+  unfold G.h₁ G.h₂ G.h₃
+  intro h12 h23
+  constructor
+  · exact sub_eq_zero.mp
+      ((show 2 * v₂ ^ 2 - 2 * v₃ ^ 2 =
+        (v₀ ^ 2 - v₁ ^ 2 + v₂ ^ 2 - v₃ ^ 2) -
+        (v₀ ^ 2 - v₁ ^ 2 - v₂ ^ 2 + v₃ ^ 2) by ring).trans
+        (sub_eq_zero.mpr h12))
+  · exact sub_eq_zero.mp
+      ((show 2 * v₃ ^ 2 - 2 * v₁ ^ 2 =
+        (v₀ ^ 2 - v₁ ^ 2 - v₂ ^ 2 + v₃ ^ 2) -
+        (v₀ ^ 2 + v₁ ^ 2 - v₂ ^ 2 - v₃ ^ 2) by ring).trans
+        (sub_eq_zero.mpr h23))
 
 -- ═══════════════════════════════════════════════════════════════════
---   CHAPTER 3 : THE VACUUM QUINTIC  — ring / norm_num
+-- CHAPTER 3
 -- ═══════════════════════════════════════════════════════════════════
+
+def G.P (u : R) : R := 27 * u^5 - 133 * u^4 + 206 * u^3 - 106 * u^2 + 39 * u - 1
 
 theorem G.vacuum_factorization (u : R) :
     2 * (u - 1) * (3 * u - 1) ^ 2 * G.P u =
