@@ -14,3 +14,23 @@ roots = ["Challenge"]
 [[lean_lib]]
 name = "Solution"
 roots = ["Solution"]
+
+[[lean_lib]]
+name = "Corollaries"
+roots = ["Corollaries"]
+
+[[lean_lib]]
+name = "CorollariesSol"
+roots = ["CorollariesSol"]
+
+[[lean_lib]]
+name = "Structural"
+roots = ["Structural"]
+
+[[lean_lib]]
+name = "StructuralSol"
+roots = ["StructuralSol"]
+
+[[lean_lib]]
+name = "QuaternionBridge"
+roots = ["QuaternionBridge"]
