@@ -3,11 +3,11 @@ module
 /-
 Challenge.lean — theorem STATEMENTS with sorry placeholders.
 Solution.lean — all proofs (0 sorry). This is the Palomar convention.
-All definitions are duplicated verbatim in both files so the
+Both files import Defs.lean for shared definitions so the
 Palomar comparator sees identical exported constants.
 -/
 
-public import Mathlib.Tactic.Ring
+public import Defs
 
 public section
 
@@ -63,112 +63,7 @@ transform of the quadratic distribution (v₀², v₁², v₂², v₃²).
 - Chapter 3: `unfold ... ; ring` or `norm_num`.
 -/
 
-
--- ═══════════════════════════════════════════════════════════════════
--- DATA  —  Chapter 1 definitions (over ℤ and Fin 4)
--- ═══════════════════════════════════════════════════════════════════
-
-/-- Hadamard sign matrix S_H — the character table of V₄ = Z₂ × Z₂. -/
-def G.S : Fin 4 → Fin 4 → ℤ
-  | 0, 0 =>  1 | 0, 1 =>  1 | 0, 2 =>  1 | 0, 3 =>  1
-  | 1, 0 =>  1 | 1, 1 => -1 | 1, 2 =>  1 | 1, 3 => -1
-  | 2, 0 =>  1 | 2, 1 => -1 | 2, 2 => -1 | 2, 3 =>  1
-  | 3, 0 =>  1 | 3, 1 =>  1 | 3, 2 => -1 | 3, 3 => -1
-
-/-- Antisymmetric part doubled: 2A[i,j] = S[i,j] − S[j,i]. -/
-def G.twoA (i j : Fin 4) : ℤ := G.S i j - G.S j i
-
-/-- V₄ = Z₂² addition table (Cayley table of the Klein four-group). -/
-def G.V4 : Fin 4 → Fin 4 → Fin 4
-  | 0, 0 => 0 | 0, 1 => 1 | 0, 2 => 2 | 0, 3 => 3
-  | 1, 0 => 1 | 1, 1 => 0 | 1, 2 => 3 | 1, 3 => 2
-  | 2, 0 => 2 | 2, 1 => 3 | 2, 2 => 0 | 2, 3 => 1
-  | 3, 0 => 3 | 3, 1 => 2 | 3, 2 => 1 | 3, 3 => 0
-
-
--- ═══════════════════════════════════════════════════════════════════
--- DATA  —  Chapter 2 definitions (over any CommRing R)
--- ═══════════════════════════════════════════════════════════════════
-
 variable {R : Type*} [CommRing R]
-
-/-- Spectral form ĥ₀(v) = v₀²+v₁²+v₂²+v₃² (the norm). -/
-def G.h₀ (v₀ v₁ v₂ v₃ : R) : R := v₀^2 + v₁^2 + v₂^2 + v₃^2
-/-- Spectral form ĥ₁(v) = v₀²−v₁²+v₂²−v₃². -/
-def G.h₁ (v₀ v₁ v₂ v₃ : R) : R := v₀^2 - v₁^2 + v₂^2 - v₃^2
-/-- Spectral form ĥ₂(v) = v₀²−v₁²−v₂²+v₃². -/
-def G.h₂ (v₀ v₁ v₂ v₃ : R) : R := v₀^2 - v₁^2 - v₂^2 + v₃^2
-/-- Spectral form ĥ₃(v) = v₀²+v₁²−v₂²−v₃². -/
-def G.h₃ (v₀ v₁ v₂ v₃ : R) : R := v₀^2 + v₁^2 - v₂^2 - v₃^2
-
-/-- 3×3 determinant (Sarrus expansion). -/
-def G.det3 (a₁₁ a₁₂ a₁₃ a₂₁ a₂₂ a₂₃ a₃₁ a₃₂ a₃₃ : R) : R :=
-  a₁₁ * (a₂₂ * a₃₃ - a₂₃ * a₃₂) -
-  a₁₂ * (a₂₁ * a₃₃ - a₂₃ * a₃₁) +
-  a₁₃ * (a₂₁ * a₃₂ - a₂₂ * a₃₁)
-
-/-- 4×4 determinant (cofactor expansion along row 0). -/
-def G.det4 (a₀₀ a₀₁ a₀₂ a₀₃ a₁₀ a₁₁ a₁₂ a₁₃
-    a₂₀ a₂₁ a₂₂ a₂₃ a₃₀ a₃₁ a₃₂ a₃₃ : R) : R :=
-  a₀₀ * G.det3 a₁₁ a₁₂ a₁₃ a₂₁ a₂₂ a₂₃ a₃₁ a₃₂ a₃₃ -
-  a₀₁ * G.det3 a₁₀ a₁₂ a₁₃ a₂₀ a₂₂ a₂₃ a₃₀ a₃₂ a₃₃ +
-  a₀₂ * G.det3 a₁₀ a₁₁ a₁₃ a₂₀ a₂₁ a₂₃ a₃₀ a₃₁ a₃₃ -
-  a₀₃ * G.det3 a₁₀ a₁₁ a₁₂ a₂₀ a₂₁ a₂₂ a₃₀ a₃₁ a₃₂
-
-/-- Characteristic polynomial of algebra A₀ = ℍ. -/
-def G.charDet₀ (v₀ v₁ v₂ v₃ μ : R) : R :=
-  G.det4 (μ - v₀) v₁ v₂ v₃ (-v₁) (μ - v₀) v₃ (-v₂)
-       (-v₂) (-v₃) (μ - v₀) v₁ (-v₃) v₂ (-v₁) (μ - v₀)
-
-/-- Characteristic polynomial of algebra A₁ (split). -/
-def G.charDet₁ (v₀ v₁ v₂ v₃ μ : R) : R :=
-  G.det4 (μ - v₀) (-v₃) v₂ v₁ (-v₁) (μ - v₀) v₃ (-v₂)
-       (-v₂) v₁ (μ - v₀) v₃ (-v₃) v₂ (-v₁) (μ - v₀)
-
-/-- Characteristic polynomial of algebra A₂ (split). -/
-def G.charDet₂ (v₀ v₁ v₂ v₃ μ : R) : R :=
-  G.det4 (μ - v₀) v₂ (-v₁) v₃ (-v₁) (μ - v₀) v₃ (-v₂)
-       (-v₂) (-v₃) (μ - v₀) v₁ (-v₃) v₁ v₂ (μ - v₀)
-
-/-- Characteristic polynomial of algebra A₃ (split). -/
-def G.charDet₃ (v₀ v₁ v₂ v₃ μ : R) : R :=
-  G.det4 (μ - v₀) v₁ v₃ (-v₂) (-v₁) (μ - v₀) v₂ v₃
-       (-v₂) (-v₃) (μ - v₀) v₁ (-v₃) v₂ (-v₁) (μ - v₀)
-
-/-- Quaternion product component 0 (algebra A₀ = ℍ). -/
-def G.qmul₀ (u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃ : R) : R :=
-    u₀*w₀ - u₁*w₁ - u₂*w₂ - u₃*w₃
-/-- Quaternion product component 1. -/
-def G.qmul₁ (u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃ : R) : R :=
-    u₀*w₁ + u₁*w₀ + u₂*w₃ - u₃*w₂
-/-- Quaternion product component 2. -/
-def G.qmul₂ (u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃ : R) : R :=
-    u₀*w₂ - u₁*w₃ + u₂*w₀ + u₃*w₁
-/-- Quaternion product component 3. -/
-def G.qmul₃ (u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃ : R) : R :=
-    u₀*w₃ + u₁*w₂ - u₂*w₁ + u₃*w₀
-
-/-- A₁ product component 0 (consistent with charDet₁). -/
-def G.A1mul₀ (v₀ v₁ v₂ v₃ w₀ w₁ w₂ w₃ : R) : R :=
-    v₀*w₀ + v₃*w₁ - v₂*w₂ - v₁*w₃
-/-- A₁ product component 1. -/
-def G.A1mul₁ (v₀ v₁ v₂ v₃ w₀ w₁ w₂ w₃ : R) : R :=
-    v₁*w₀ + v₀*w₁ - v₃*w₂ + v₂*w₃
-/-- A₁ product component 2. -/
-def G.A1mul₂ (v₀ v₁ v₂ v₃ w₀ w₁ w₂ w₃ : R) : R :=
-    v₂*w₀ - v₁*w₁ + v₀*w₂ - v₃*w₃
-/-- A₁ product component 3. -/
-def G.A1mul₃ (v₀ v₁ v₂ v₃ w₀ w₁ w₂ w₃ : R) : R :=
-    v₃*w₀ - v₂*w₁ + v₁*w₂ + v₀*w₃
-
-
--- ═══════════════════════════════════════════════════════════════════
--- DATA  —  Chapter 3 definitions
--- ═══════════════════════════════════════════════════════════════════
-
-/-- Vacuum quintic: P(u) = 27u⁵ − 133u⁴ + 206u³ − 106u² + 39u − 1. -/
-def G.P (u : R) : R := 27 * u^5 - 133 * u^4 + 206 * u^3 - 106 * u^2 + 39 * u - 1
-
 
 -- ═══════════════════════════════════════════════════════════════════
 --
