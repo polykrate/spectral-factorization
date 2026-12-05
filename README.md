@@ -18,7 +18,7 @@ $A_0 \cong \mathbb{H}$ (quaternions) to the three **quasigroup algebras**
 $A_1, A_2, A_3$. This extension does not follow from classical representation
 theory (Frobenius, Dedekind).
 
-## Structure: 7 theorems + 12 lemmas in 3 chapters
+## Palomar submission: 7 theorems + 12 lemmas in 3 chapters
 
 ### Chapter 1 — The sign matrix (combinatorics, ℤ)
 
@@ -54,9 +54,71 @@ theory (Frobenius, Dedekind).
 | L11 | `quintic_P0` | $P(0) = -1$ |
 | L12 | `quintic_not_democratic` | $3^5 P(1/3) = 1536 \neq 0$ |
 
+## Discovery: composition orientations = Hamming code
+
+The sign matrix $S_H$ is not arbitrary — it is the first non-trivial stage of the
+Cayley–Dickson cocycle tower. At the next stage (dimension 8, octonions), the
+7 lines of the Fano plane $\mathrm{PG}(2, \mathbb{F}_2)$ can each be oriented
+$\pm 1$, giving $2^7 = 128$ twisted algebras. The key discovery:
+
+> **Theorem** ([`Fano.comp_iff_hamming`](Fano/Hamming.lean)):
+> An orientation $\sigma \in \mathbb{F}_2^7$ gives a **composition algebra**
+> if and only if $\sigma$ is a codeword of the **[7,4,3] Hamming code**.
+
+Equivalently: $\sigma$ is composition $\iff H \cdot \sigma = 0 \pmod{2}$, where
+
+$$H = \begin{pmatrix} 0 & 1 & 1 & 1 & 1 & 0 & 0 \\ 1 & 0 & 1 & 1 & 0 & 1 & 0 \\ 1 & 1 & 0 & 1 & 0 & 0 & 1 \end{pmatrix}$$
+
+and the columns of $H$ are exactly the 7 nonzero vectors of $\mathbb{F}_2^3$.
+
+**Corollaries** (also proved in Lean):
+- Exactly 16 composition orientations (`comp_count_16`)
+- Minimum distance 3: flipping 1 or 2 lines always breaks composition (`hamming_min_dist_3`)
+- The composition set is a linear code closed under XOR
+
+This connects **algebra** (composition property), **combinatorics** (Fano plane),
+and **coding theory** (Hamming code) in a single formally verified theorem.
+
+## Project structure
+
+```
+spectral-factorization/
+├── Challenge.lean          # Palomar: 19 statements (sorry)        235 lines
+├── Solution.lean           # Palomar: 19 proofs (0 sorry)          246 lines
+├── comparator.json         # Palomar comparator config
+├── Corollaries.lean        # 43 extended results (sorry)           648 lines
+├── CorollariesSol.lean     # 43 proofs (0 sorry)                   532 lines
+├── Structural.lean         # 19 structural properties (sorry)      220 lines
+├── StructuralSol.lean      # 26 proofs (0 sorry)                   339 lines
+├── QuaternionBridge.lean   # Link to Mathlib ℍ[R] (6 thms)         87 lines
+├── Genos/                  # Deep theory modules
+│   ├── Core.lean           # Latin squares, S_H, spectral forms    127 lines
+│   ├── Genesis.lean        # F₂ → GF(4) → V₄ construction         342 lines
+│   ├── LeftMul.lean        # Left-multiplication matrices           147 lines
+│   └── Chirality.lean      # Chirality & orientation theory         528 lines
+├── Fano/
+│   └── Hamming.lean        # Composition = Hamming [7,4,3] (3 thms) 133 lines
+├── verify.sh               # Local comparator verification
+└── scripts/
+    ├── verify-comparator.sh
+    └── check-lean-sources.py
+```
+
+**Theorem count by module:**
+
+| Module | Theorems | Sorry | Lines |
+|--------|----------|-------|-------|
+| Challenge / Solution | 19 | 0 | 481 |
+| Corollaries / CorollariesSol | 43 | 0 | 1180 |
+| Structural / StructuralSol | 26 | 0 | 559 |
+| QuaternionBridge | 6 | 0 | 87 |
+| Genos (4 files) | 93 | 0 | 1144 |
+| Fano/Hamming | 3 | 0 | 133 |
+| **Total** | **190** | **0** | **3861** |
+
 ## What to audit
 
-Only `Challenge.lean` (~400 lines). It imports only Mathlib and states
+Only `Challenge.lean` (~235 lines). It imports only Mathlib and states
 7 theorems + 12 lemmas with `sorry`. If you agree `Challenge.lean` says what
 the description above says, then a successful Comparator run certifies that
 `Solution.lean` proves all 19 statements from the three standard Lean axioms.
@@ -66,23 +128,71 @@ the description above says, then a successful Comparator run certifies that
 - **Chapter 1**: `fin_cases` + `decide` (finite enumeration over ℤ)
 - **Chapter 2**: `unfold ... ; ring` (polynomial identities over CommRing R)
 - **Chapter 3**: `unfold ... ; ring` / `norm_num` (polynomial arithmetic)
+- **Fano/Hamming**: `native_decide` (exhaustive search over 128 orientations)
 
-## Run it
+## Run locally
 
 ```bash
+# Build everything
+lake build
+
+# Build Palomar submission only
+lake build Challenge Solution
+
+# Build Hamming code proof
+lake build Fano
+
+# Run comparator verification (requires internet for first run)
 ./verify.sh
 ```
 
-Expected output: `Your solution is okay!`
+## Open research questions
 
-## Additional content (not Palomar-registered)
+### Immediate (within reach)
 
-| File | Content | Theorems |
-|------|---------|----------|
-| `Corollaries.lean` / `CorollariesSol.lean` | Extended results | 43 |
-| `Structural.lean` / `StructuralSol.lean` | Structural properties | 31 |
-| `QuaternionBridge.lean` | Link to Mathlib ℍ[R] | 6 |
-| `Genos/` | Deep modules (Core, Genesis, LeftMul, Chirality) | 98 |
+1. **Cayley–Dickson tower formalization**: $S_H$ is the level-2 Cayley–Dickson
+   cocycle (proved computationally in Python, `cocycle_tower.py`). Can we formalize
+   the recursive CD doubling formula in Lean and prove $\varepsilon_2 = S_H$?
+
+2. **Spectral factorization in dimension 8**: The characteristic polynomial of
+   octonion left-multiplication matrices factors differently — the spectral forms
+   acquire **quartic cross-terms** (the $T_{(a,b),(c,d)}$ tensor). What is the
+   factorization pattern for the 16 composition octonions vs the 112 non-composition ones?
+
+3. **Crystal orbit structure**: The 128 orientations split into 10 orbits under
+   $\mathrm{GL}(3, \mathbb{F}_2)$ with sizes (1,7,21,28,7,7,28,21,7,1).
+   The 4 composition orbits (sizes 1,7,7,1) form the Hamming code.
+   Can we prove the orbit decomposition and stabilizer orders in Lean?
+
+### Medium-term
+
+4. **Clifford deformation**: A single-line flip deforms the Clifford relation
+   $\{L_a, L_b\} = -2\delta_{ab}I$ to $\{L_a, L_b\} = -2\delta_{ab}I + D_{ab}$
+   where $D_{ab} \neq 0$ only for the 12 pairs connecting the flipped line to
+   its complement. Can we formalize this deformation theory?
+
+5. **Dimension 16 (sedenions)**: The wall structure — associativity breaks at
+   dim 8, composition and alternativity break at dim 16. The alternativity test
+   requires cross-term analysis: 336/1680 violations for the standard sedenion.
+   What is the analogue of the Hamming code at the sedenion level?
+
+6. **Hamming code as error-correcting structure**: The minimum distance 3 means
+   single-line flips can be *detected and corrected*. Is there a physical or
+   algebraic interpretation of "error correction" on the Fano plane?
+
+### Long-term
+
+7. **Generalized spectral factorization**: Does the characteristic polynomial
+   factorization extend to the full CD tower? At each level $n$, the cocycle
+   satisfies C1–C4 (unit, norm, antisymmetry, cyclic). The spectral forms should
+   be controlled by a Walsh–Hadamard-like transform, but the structure constants
+   become non-diagonal at dimension 8.
+
+8. **Connection to physics**: The sign matrix $S_H$ organizes the gauge structure
+   of the Standard Model (see [polykrate/Numen](https://github.com/polykrate/Numen)).
+   The Hamming code structure suggests that the composition property has an
+   information-theoretic interpretation. Can the error-correcting capacity of
+   the Hamming code be related to gauge anomaly cancellation?
 
 ## Prior art
 
@@ -94,10 +204,12 @@ The spectral factorization itself — and its extension to quasigroup algebras �
 has no identified prior source (searched J. Algebra, J. Combin. Des.,
 Discrete Math for "Latin square" + "characteristic polynomial" + "Walsh/Hadamard").
 
-## Related repos
-
-- [polykrate/Numen](https://github.com/polykrate/Numen) — Physics applications (SM, gauge, GUT) in Lean 4
-- [polykrate/genos-explore](https://github.com/polykrate/genos-explore) — Python exploration scripts
+The Hamming code characterization of composition orientations appears to be new.
+The fact that there are exactly 16 composition octonions out of 128 orientations
+is known (see e.g. Conway–Smith, *On Quaternions and Octonions*), but the
+identification of this set with the [7,4,3] Hamming code — and in particular
+the parity check matrix whose columns biject with $\mathrm{PG}(2, \mathbb{F}_2)$
+— has no identified prior source.
 
 ## References
 
@@ -105,6 +217,8 @@ Discrete Math for "Latin square" + "characteristic polynomial" + "Walsh/Hadamard
 - Albuquerque–Majid, *Quasialgebra structure of the octonions*, J. Algebra **220** (1999)
 - Yagunov, *Latin squares and Hurwitz theorem*, MPI preprint (2008)
 - Horadam, *Hadamard Matrices and Their Applications*, Princeton (2007)
+- Conway–Smith, *On Quaternions and Octonions*, A.K. Peters (2003)
+- Hamming, *Error detecting and error correcting codes*, Bell Syst. Tech. J. **29** (1950)
 
 ## License
 
