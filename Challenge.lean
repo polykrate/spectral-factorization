@@ -1,10 +1,10 @@
 module
 
 /-
-Challenge.lean contains theorem STATEMENTS with sorry placeholders.
-Solution.lean contains all proofs (0 sorry). This is the Palomar convention.
-All definitions are duplicated verbatim in both files (match-free, purely
-arithmetic) so that the Palomar comparator sees identical exported constants.
+Challenge.lean — theorem STATEMENTS with sorry placeholders.
+Solution.lean — all proofs (0 sorry). This is the Palomar convention.
+All definitions are duplicated verbatim in both files so the
+Palomar comparator sees identical exported constants.
 -/
 
 public import Mathlib.Tactic.Ring
@@ -12,372 +12,385 @@ public import Mathlib.Tactic.Ring
 public section
 
 /-!
-# Spectral Factorization of Latin-Square Algebras
+# Spectral Algebra of Latin-Square Algebras over GF(4)
 
-## The question
+**One datum.  Three chapters.  Seven theorems.  Twelve lemmas.**
 
-There are exactly **4 reduced Latin squares of order 4** (McKay–Meynert–
-Myrvold, 2007). Each one, combined with a sign matrix, defines a
-4-dimensional algebra over any commutative ring. What is the spectral
-structure of these algebras?
+## Subject
 
-## The answer
+The Walsh–Hadamard transform on V₄ = Z₂ × Z₂ applied to quadratic forms
+yields a *spectral decomposition* of four composition algebras of dimension 4.
+Every identity proved here — from Parseval to Euler's four-square theorem —
+is a consequence of a single 4×4 sign matrix S_H.
 
-A single 4×4 matrix — the Walsh–Hadamard sign matrix S_H (the character
-table of Z₂×Z₂) — organizes the spectral theory of all four algebras
-simultaneously. It defines four **spectral forms** ĥ_k(v) = Σ_j S_H[k,j]·v_j²
-that factorize every characteristic polynomial and form an invertible
-linear encoding of R⁴.
+## The datum
 
-### Act I — Factorization (Theorems 1–4)
+The 4×4 sign matrix S_H is the **character table of V₄ = Z₂ × Z₂**.
+Combined with the 4 reduced Latin squares of order 4 (McKay–Meynert–Myrvold,
+2007), it defines four 4-dimensional algebras over any commutative ring.
 
-  det(μI − L_v^(k)) = (μ² − 2v₀μ + ĥ₀) · (μ² − 2v₀μ + ĥ_k)
+                ┌                    ┐
+                │ +1  +1  +1  +1 │
+        S_H  =  │ +1  −1  +1  −1 │
+                │ +1  −1  −1  +1 │
+                │ +1  +1  −1  −1 │
+                └                    ┘
 
-A generic 4×4 characteristic polynomial has 4 independent coefficients.
-Here it factors into two quadratics **sharing their linear term** 2v₀,
-so only 3 numbers (v₀, ĥ₀, ĥ_k) determine the whole spectrum.
-This holds uniformly for all four algebras — including the three
-quasigroup algebras where classical representation theory does not apply.
+**Key property:** S_H is NOT symmetric (S_H[1,2] ≠ S_H[2,1]).
 
-### Act II — Completeness (Theorems 5–6)
+The **spectral forms** ĥ_k(v) = Σ_j S_H[k,j]·v_j² are the Walsh–Hadamard
+transform of the quadratic distribution (v₀², v₁², v₂², v₃²).
 
-The map v² → ĥ is **invertible**: 4v_j² = Σ_k S_Hᵀ[k,j]·ĥ_k.
-The spectral forms lose no information. Moreover, they satisfy
-Parseval's identity: Σ ĥ_k² = 4·Σ v_j⁴.
+## The three chapters
 
-### Act III — Signature (Theorems 7–8)
+**Chapter 1 — The sign matrix** (finite combinatorics, over ℤ).
+  T1 row_orthogonality, T2 column_group, T3 chirality.
+  L1 col_orthogonality, L2 levi_civita, L3 det_SH.
 
-The alternating sum (ĥ₁+ĥ₂+ĥ₃−ĥ₀)/2 equals v₀²−v₁²−v₂²−v₃²:
-a quadratic form of **signature (1,3)**. This is not postulated but
-derived from S_H. The **decomposition identity** ĥ_k − η = 2·v_{τ(k)}²
-(where τ is the cyclic permutation 1→2→3→1) shows each spectral form
-sits exactly one perfect square above this invariant.
+**Chapter 2 — Spectral algebra** (polynomial algebra, over any CommRing R).
+  T4 spectral_factorization, T5 euler_four_square, T6 quaternion_associativity.
+  L4 walsh_sum, L5 signature, L6 parseval, L7 column_sum,
+  L8 decomposition, L9 nonassoc_witness, L10 hamilton_ijk.
 
-### Act IV — Dichotomy (Theorems 9–10)
+**Chapter 3 — The vacuum quintic** (polynomial arithmetic).
+  T7 vacuum_factorization.
+  L11 quintic_P0, L12 quintic_not_democratic.
 
-The algebra A₀ built from L₀ (the Cayley table of Z₂×Z₂) is
-**associative** — it is the quaternion algebra ℍ. The algebras A₁, A₂, A₃
-built from the three quasigroup tables are **not** associative
-(witnessed by an explicit triple with defect 2).
+## Proof strategies (see Solution.lean)
 
-### Act V — Bridge (Theorems 11–12)
-
-Every element of A₁ satisfies its characteristic equation (Cayley–
-Hamilton), and Hamilton's classical relation i²=j²=k²=−1 holds in A₀.
-
-## Technical scope
-
-12 theorems over a generic `CommRing R`. No analysis, no field extensions,
-no custom axioms. Every proof is by `unfold ... ; ring`.
+- Chapter 1: `fin_cases` + `decide` (enumerate the 16 or 64 entries).
+- Chapter 2: `unfold ... ; ring` (polynomial identities over CommRing R).
+- Chapter 3: `unfold ... ; ring` or `norm_num`.
 -/
+
+
+-- ═══════════════════════════════════════════════════════════════════
+-- DATA  —  Chapter 1 definitions (over ℤ and Fin 4)
+-- ═══════════════════════════════════════════════════════════════════
+
+/-- Hadamard sign matrix S_H — the character table of V₄ = Z₂ × Z₂. -/
+def G.S : Fin 4 → Fin 4 → ℤ
+  | 0, 0 =>  1 | 0, 1 =>  1 | 0, 2 =>  1 | 0, 3 =>  1
+  | 1, 0 =>  1 | 1, 1 => -1 | 1, 2 =>  1 | 1, 3 => -1
+  | 2, 0 =>  1 | 2, 1 => -1 | 2, 2 => -1 | 2, 3 =>  1
+  | 3, 0 =>  1 | 3, 1 =>  1 | 3, 2 => -1 | 3, 3 => -1
+
+/-- Antisymmetric part doubled: 2A[i,j] = S[i,j] − S[j,i]. -/
+def G.twoA (i j : Fin 4) : ℤ := G.S i j - G.S j i
+
+/-- V₄ = Z₂² addition table (Cayley table of the Klein four-group). -/
+def G.V4 : Fin 4 → Fin 4 → Fin 4
+  | 0, 0 => 0 | 0, 1 => 1 | 0, 2 => 2 | 0, 3 => 3
+  | 1, 0 => 1 | 1, 1 => 0 | 1, 2 => 3 | 1, 3 => 2
+  | 2, 0 => 2 | 2, 1 => 3 | 2, 2 => 0 | 2, 3 => 1
+  | 3, 0 => 3 | 3, 1 => 2 | 3, 2 => 1 | 3, 3 => 0
+
+
+-- ═══════════════════════════════════════════════════════════════════
+-- DATA  —  Chapter 2 definitions (over any CommRing R)
+-- ═══════════════════════════════════════════════════════════════════
 
 variable {R : Type*} [CommRing R]
 
--- ═══════════════════════════════════════════════════════════════════
--- Spectral forms  ĥ_k(v) = (S_H · v²)_k
--- ═══════════════════════════════════════════════════════════════════
+/-- Spectral form ĥ₀(v) = v₀²+v₁²+v₂²+v₃² (the norm). -/
+def G.h₀ (v₀ v₁ v₂ v₃ : R) : R := v₀^2 + v₁^2 + v₂^2 + v₃^2
+/-- Spectral form ĥ₁(v) = v₀²−v₁²+v₂²−v₃². -/
+def G.h₁ (v₀ v₁ v₂ v₃ : R) : R := v₀^2 - v₁^2 + v₂^2 - v₃^2
+/-- Spectral form ĥ₂(v) = v₀²−v₁²−v₂²+v₃². -/
+def G.h₂ (v₀ v₁ v₂ v₃ : R) : R := v₀^2 - v₁^2 - v₂^2 + v₃^2
+/-- Spectral form ĥ₃(v) = v₀²+v₁²−v₂²−v₃². -/
+def G.h₃ (v₀ v₁ v₂ v₃ : R) : R := v₀^2 + v₁^2 - v₂^2 - v₃^2
 
-@[expose] def Genos.h₀ (v₀ v₁ v₂ v₃ : R) : R := v₀^2 + v₁^2 + v₂^2 + v₃^2
-@[expose] def Genos.h₁ (v₀ v₁ v₂ v₃ : R) : R := v₀^2 - v₁^2 + v₂^2 - v₃^2
-@[expose] def Genos.h₂ (v₀ v₁ v₂ v₃ : R) : R := v₀^2 - v₁^2 - v₂^2 + v₃^2
-@[expose] def Genos.h₃ (v₀ v₁ v₂ v₃ : R) : R := v₀^2 + v₁^2 - v₂^2 - v₃^2
-
--- ═══════════════════════════════════════════════════════════════════
--- Determinant helpers
--- ═══════════════════════════════════════════════════════════════════
-
-@[expose] def Genos.det3 (a₁₁ a₁₂ a₁₃ a₂₁ a₂₂ a₂₃ a₃₁ a₃₂ a₃₃ : R) : R :=
+/-- 3×3 determinant (Sarrus expansion). -/
+def G.det3 (a₁₁ a₁₂ a₁₃ a₂₁ a₂₂ a₂₃ a₃₁ a₃₂ a₃₃ : R) : R :=
   a₁₁ * (a₂₂ * a₃₃ - a₂₃ * a₃₂) -
   a₁₂ * (a₂₁ * a₃₃ - a₂₃ * a₃₁) +
   a₁₃ * (a₂₁ * a₃₂ - a₂₂ * a₃₁)
 
-@[expose] def Genos.det4 (
-    a₀₀ a₀₁ a₀₂ a₀₃ a₁₀ a₁₁ a₁₂ a₁₃
+/-- 4×4 determinant (cofactor expansion along row 0). -/
+def G.det4 (a₀₀ a₀₁ a₀₂ a₀₃ a₁₀ a₁₁ a₁₂ a₁₃
     a₂₀ a₂₁ a₂₂ a₂₃ a₃₀ a₃₁ a₃₂ a₃₃ : R) : R :=
-  a₀₀ * Genos.det3 a₁₁ a₁₂ a₁₃ a₂₁ a₂₂ a₂₃ a₃₁ a₃₂ a₃₃ -
-  a₀₁ * Genos.det3 a₁₀ a₁₂ a₁₃ a₂₀ a₂₂ a₂₃ a₃₀ a₃₂ a₃₃ +
-  a₀₂ * Genos.det3 a₁₀ a₁₁ a₁₃ a₂₀ a₂₁ a₂₃ a₃₀ a₃₁ a₃₃ -
-  a₀₃ * Genos.det3 a₁₀ a₁₁ a₁₂ a₂₀ a₂₁ a₂₂ a₃₀ a₃₁ a₃₂
+  a₀₀ * G.det3 a₁₁ a₁₂ a₁₃ a₂₁ a₂₂ a₂₃ a₃₁ a₃₂ a₃₃ -
+  a₀₁ * G.det3 a₁₀ a₁₂ a₁₃ a₂₀ a₂₂ a₂₃ a₃₀ a₃₂ a₃₃ +
+  a₀₂ * G.det3 a₁₀ a₁₁ a₁₃ a₂₀ a₂₁ a₂₃ a₃₀ a₃₁ a₃₃ -
+  a₀₃ * G.det3 a₁₀ a₁₁ a₁₂ a₂₀ a₂₁ a₂₂ a₃₀ a₃₁ a₃₂
 
--- ═══════════════════════════════════════════════════════════════════
--- Characteristic polynomials per algebra
--- ═══════════════════════════════════════════════════════════════════
-
-@[expose] def Genos.charDet₀ (v₀ v₁ v₂ v₃ μ : R) : R :=
-  Genos.det4 (μ - v₀) v₁ v₂ v₃ (-v₁) (μ - v₀) v₃ (-v₂)
+/-- Characteristic polynomial of algebra A₀ = ℍ. -/
+def G.charDet₀ (v₀ v₁ v₂ v₃ μ : R) : R :=
+  G.det4 (μ - v₀) v₁ v₂ v₃ (-v₁) (μ - v₀) v₃ (-v₂)
        (-v₂) (-v₃) (μ - v₀) v₁ (-v₃) v₂ (-v₁) (μ - v₀)
 
-@[expose] def Genos.charDet₁ (v₀ v₁ v₂ v₃ μ : R) : R :=
-  Genos.det4 (μ - v₀) (-v₃) v₂ v₁ (-v₁) (μ - v₀) v₃ (-v₂)
+/-- Characteristic polynomial of algebra A₁ (split). -/
+def G.charDet₁ (v₀ v₁ v₂ v₃ μ : R) : R :=
+  G.det4 (μ - v₀) (-v₃) v₂ v₁ (-v₁) (μ - v₀) v₃ (-v₂)
        (-v₂) v₁ (μ - v₀) v₃ (-v₃) v₂ (-v₁) (μ - v₀)
 
-@[expose] def Genos.charDet₂ (v₀ v₁ v₂ v₃ μ : R) : R :=
-  Genos.det4 (μ - v₀) v₂ (-v₁) v₃ (-v₁) (μ - v₀) v₃ (-v₂)
+/-- Characteristic polynomial of algebra A₂ (split). -/
+def G.charDet₂ (v₀ v₁ v₂ v₃ μ : R) : R :=
+  G.det4 (μ - v₀) v₂ (-v₁) v₃ (-v₁) (μ - v₀) v₃ (-v₂)
        (-v₂) (-v₃) (μ - v₀) v₁ (-v₃) v₁ v₂ (μ - v₀)
 
-@[expose] def Genos.charDet₃ (v₀ v₁ v₂ v₃ μ : R) : R :=
-  Genos.det4 (μ - v₀) v₁ v₃ (-v₂) (-v₁) (μ - v₀) v₂ v₃
+/-- Characteristic polynomial of algebra A₃ (split). -/
+def G.charDet₃ (v₀ v₁ v₂ v₃ μ : R) : R :=
+  G.det4 (μ - v₀) v₁ v₃ (-v₂) (-v₁) (μ - v₀) v₂ v₃
        (-v₂) (-v₃) (μ - v₀) v₁ (-v₃) v₂ (-v₁) (μ - v₀)
 
--- ═══════════════════════════════════════════════════════════════════
--- Quaternion multiplication components
--- ═══════════════════════════════════════════════════════════════════
-
-@[expose] def Genos.qmul₀ (u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃ : R) : R :=
+/-- Quaternion product component 0 (algebra A₀ = ℍ). -/
+def G.qmul₀ (u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃ : R) : R :=
     u₀*w₀ - u₁*w₁ - u₂*w₂ - u₃*w₃
-@[expose] def Genos.qmul₁ (u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃ : R) : R :=
+/-- Quaternion product component 1. -/
+def G.qmul₁ (u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃ : R) : R :=
     u₀*w₁ + u₁*w₀ + u₂*w₃ - u₃*w₂
-@[expose] def Genos.qmul₂ (u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃ : R) : R :=
+/-- Quaternion product component 2. -/
+def G.qmul₂ (u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃ : R) : R :=
     u₀*w₂ - u₁*w₃ + u₂*w₀ + u₃*w₁
-@[expose] def Genos.qmul₃ (u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃ : R) : R :=
+/-- Quaternion product component 3. -/
+def G.qmul₃ (u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃ : R) : R :=
     u₀*w₃ + u₁*w₂ - u₂*w₁ + u₃*w₀
 
--- ═══════════════════════════════════════════════════════════════════
--- A₁ (split algebra) multiplication
--- ═══════════════════════════════════════════════════════════════════
+/-- A₁ product component 0 (consistent with charDet₁). -/
+def G.A1mul₀ (v₀ v₁ v₂ v₃ w₀ w₁ w₂ w₃ : R) : R :=
+    v₀*w₀ + v₃*w₁ - v₂*w₂ - v₁*w₃
+/-- A₁ product component 1. -/
+def G.A1mul₁ (v₀ v₁ v₂ v₃ w₀ w₁ w₂ w₃ : R) : R :=
+    v₁*w₀ + v₀*w₁ - v₃*w₂ + v₂*w₃
+/-- A₁ product component 2. -/
+def G.A1mul₂ (v₀ v₁ v₂ v₃ w₀ w₁ w₂ w₃ : R) : R :=
+    v₂*w₀ - v₁*w₁ + v₀*w₂ - v₃*w₃
+/-- A₁ product component 3. -/
+def G.A1mul₃ (v₀ v₁ v₂ v₃ w₀ w₁ w₂ w₃ : R) : R :=
+    v₃*w₀ - v₂*w₁ + v₁*w₂ + v₀*w₃
 
-@[expose] def Genos.A1mul₀ (v₀ v₁ v₂ v₃ w₀ w₁ w₂ w₃ : R) : R :=
-    v₀*w₀ + v₁*w₃ - v₂*w₂ - v₃*w₁
-@[expose] def Genos.A1mul₁ (v₀ v₁ v₂ v₃ w₀ w₁ w₂ w₃ : R) : R :=
-    v₀*w₁ + v₁*w₀ - v₂*w₃ + v₃*w₂
-@[expose] def Genos.A1mul₂ (v₀ v₁ v₂ v₃ w₀ w₁ w₂ w₃ : R) : R :=
-    v₀*w₂ - v₁*w₁ + v₂*w₀ - v₃*w₃
-@[expose] def Genos.A1mul₃ (v₀ v₁ v₂ v₃ w₀ w₁ w₂ w₃ : R) : R :=
-    v₀*w₃ - v₁*w₂ + v₂*w₁ + v₃*w₀
-
--- ═══════════════════════════════════════════════════════════════════
--- ACT I: THE FACTORIZATION (Theorems 1–4)
--- A 4×4 characteristic polynomial should have 4 free coefficients.
--- Instead, it factors into two quadratics with a SHARED linear term,
--- leaving only 3 spectral parameters. This happens for ALL 4 algebras.
--- ═══════════════════════════════════════════════════════════════════
-
-/-- **[1/12] Factorization for ℍ** — the quaternion algebra is special.
-
-    **Proved.** `det(μI − L_v) = (μ² − 2v₀μ + ĥ₀)²`  — a double root.
-    The two quadratic factors are **identical**, so the spectrum depends
-    on only 2 numbers: `v₀` and `ĥ₀ = v₀²+v₁²+v₂²+v₃²`.
-
-    **Why.** ℍ has the full automorphism symmetry S₃ of its imaginary units
-    (i, j, k are interchangeable); no preferred imaginary direction exists,
-    so the two spectral roots collapse into one. -/
-theorem Genos.spectral_factorization_H (v₀ v₁ v₂ v₃ μ : R) :
-    Genos.charDet₀ v₀ v₁ v₂ v₃ μ =
-    (μ^2 - 2 * v₀ * μ + Genos.h₀ v₀ v₁ v₂ v₃) *
-    (μ^2 - 2 * v₀ * μ + Genos.h₀ v₀ v₁ v₂ v₃) := by sorry
-
-/-- **[2/12] Factorization for A₁** — the symmetry breaks.
-
-    **Proved.** `det(μI − L_v^(1)) = (μ² − 2v₀μ + ĥ₀)(μ² − 2v₀μ + ĥ₁)`.
-    Unlike ℍ, the two quadratic factors are **different**: `ĥ₀ ≠ ĥ₁`
-    generically. The spectrum now depends on 3 numbers: `v₀, ĥ₀, ĥ₁`.
-
-    **Why it matters.** The locus `{ĥ₁ = 0}` consists of **zero divisors**
-    (elements with no inverse). The spectral split `ĥ₀ vs ĥ₁` is the
-    first chirality of the Genos. -/
-theorem Genos.spectral_factorization_A1 (v₀ v₁ v₂ v₃ μ : R) :
-    Genos.charDet₁ v₀ v₁ v₂ v₃ μ =
-    (μ^2 - 2 * v₀ * μ + Genos.h₀ v₀ v₁ v₂ v₃) *
-    (μ^2 - 2 * v₀ * μ + Genos.h₁ v₀ v₁ v₂ v₃) := by sorry
-
-/-- **[3/12] Factorization for A₂** — same pattern, different spectral form.
-
-    **Proved.** `det(μI − L_v^(2)) = (μ² − 2v₀μ + ĥ₀)(μ² − 2v₀μ + ĥ₂)`.
-    Row k of S_H selects which spectral form `ĥ_k` appears.
-
-    **Why it matters.** S_H is not postulated — it **emerges** from the
-    computation. The organizing matrix is a consequence, not an input. -/
-theorem Genos.spectral_factorization_A2 (v₀ v₁ v₂ v₃ μ : R) :
-    Genos.charDet₂ v₀ v₁ v₂ v₃ μ =
-    (μ^2 - 2 * v₀ * μ + Genos.h₀ v₀ v₁ v₂ v₃) *
-    (μ^2 - 2 * v₀ * μ + Genos.h₂ v₀ v₁ v₂ v₃) := by sorry
-
-/-- **[4/12] Factorization for A₃** — the pattern completes.
-
-    **Proved.** `det(μI − L_v^(3)) = (μ² − 2v₀μ + ĥ₀)(μ² − 2v₀μ + ĥ₃)`.
-    All four algebras share **one** organizing matrix S_H.
-
-    **Why it matters.** S_H is the character table of V₄ = ℤ₂×ℤ₂.
-    Remarkably, the V₄ characters organize algebras built from ℤ₄
-    labelings, even though V₄ ≇ ℤ₄. -/
-theorem Genos.spectral_factorization_A3 (v₀ v₁ v₂ v₃ μ : R) :
-    Genos.charDet₃ v₀ v₁ v₂ v₃ μ =
-    (μ^2 - 2 * v₀ * μ + Genos.h₀ v₀ v₁ v₂ v₃) *
-    (μ^2 - 2 * v₀ * μ + Genos.h₃ v₀ v₁ v₂ v₃) := by sorry
 
 -- ═══════════════════════════════════════════════════════════════════
--- ACT II: THE COMPLETENESS (Theorems 5–6)
--- The spectral encoding v² ↦ ĥ is a bijection: nothing is lost.
--- And energy is conserved: the transform is an isometry (up to 4).
+-- DATA  —  Chapter 3 definitions
 -- ═══════════════════════════════════════════════════════════════════
 
-/-- **[5/12] Spectral inversion** — the encoding is reversible.
+/-- Vacuum quintic: P(u) = 27u⁵ − 133u⁴ + 206u³ − 106u² + 39u − 1. -/
+def G.P (u : R) : R := 27 * u^5 - 133 * u^4 + 206 * u^3 - 106 * u^2 + 39 * u - 1
 
-    **Proved.** `4v₁² = ĥ₀ − ĥ₁ − ĥ₂ + ĥ₃` (and cyclically for v₂², v₃²).
-    The spectral forms encode ALL information about v²: you can read
-    off every squared coordinate from the spectrum alone.
-
-    **Consequence.** S_H is invertible with S_H⁻¹ = S_Hᵀ/4. Combined
-    with the corollary `walsh_sum` (ĥ₀+ĥ₁+ĥ₂+ĥ₃ = 4v₀²), this gives
-    the full inverse: `4v² = S_Hᵀ · ĥ`. -/
-theorem Genos.spectral_inversion (v₀ v₁ v₂ v₃ : R) :
-    Genos.h₀ v₀ v₁ v₂ v₃ - Genos.h₁ v₀ v₁ v₂ v₃ -
-    Genos.h₂ v₀ v₁ v₂ v₃ + Genos.h₃ v₀ v₁ v₂ v₃ = 4 * v₁ ^ 2 ∧
-    Genos.h₀ v₀ v₁ v₂ v₃ + Genos.h₁ v₀ v₁ v₂ v₃ -
-    Genos.h₂ v₀ v₁ v₂ v₃ - Genos.h₃ v₀ v₁ v₂ v₃ = 4 * v₂ ^ 2 ∧
-    Genos.h₀ v₀ v₁ v₂ v₃ - Genos.h₁ v₀ v₁ v₂ v₃ +
-    Genos.h₂ v₀ v₁ v₂ v₃ - Genos.h₃ v₀ v₁ v₂ v₃ = 4 * v₃ ^ 2 := by sorry
-
-/-- **[6/12] Parseval** — the encoding is isometric.
-
-    **Proved.** `ĥ₀² + ĥ₁² + ĥ₂² + ĥ₃² = 4·(v₀⁴ + v₁⁴ + v₂⁴ + v₃⁴)`.
-    The ℓ⁴ norm is preserved up to a factor 4 (= the matrix order).
-
-    **Consequence.** S_H is a Hadamard matrix (`S_H·S_Hᵀ = 4I`, proved
-    in Corollaries). Spectral computations are numerically stable:
-    no information is amplified or suppressed. -/
-theorem Genos.parseval (v₀ v₁ v₂ v₃ : R) :
-    (Genos.h₀ v₀ v₁ v₂ v₃)^2 + (Genos.h₁ v₀ v₁ v₂ v₃)^2 +
-    (Genos.h₂ v₀ v₁ v₂ v₃)^2 + (Genos.h₃ v₀ v₁ v₂ v₃)^2 =
-    4 * (v₀^4 + v₁^4 + v₂^4 + v₃^4) := by sorry
 
 -- ═══════════════════════════════════════════════════════════════════
--- ACT III: SIGNATURE (Theorems 7–8)
--- The spectral forms encode a quadratic form of signature (1,3)
--- and each ĥ_k sits one perfect square above this invariant.
+--
+--   CHAPTER 1 : THE SIGN MATRIX
+--
+--   Combinatorics on 16 integers.  Everything is decidable.
+--
 -- ═══════════════════════════════════════════════════════════════════
 
-/-- **[7/12] Signature identity** — a (1,3) quadratic form appears.
+-- ─── T1. Row orthogonality ──────────────────────────────────────
 
-    **Proved.** `ĥ₁ + ĥ₂ + ĥ₃ − ĥ₀ = 2·(v₀² − v₁² − v₂² − v₃²)`.
-    The quadratic form `η = v₀²−v₁²−v₂²−v₃²` of signature (1,3) is
-    not an axiom — it is a **consequence** of S_H having three rows
-    with mixed signs and one all-plus row. -/
-theorem Genos.signature_identity (v₀ v₁ v₂ v₃ : R) :
-    Genos.h₁ v₀ v₁ v₂ v₃ + Genos.h₂ v₀ v₁ v₂ v₃ +
-    Genos.h₃ v₀ v₁ v₂ v₃ - Genos.h₀ v₀ v₁ v₂ v₃ =
+/-- **Theorem 1 [T1]. Row orthogonality** — S_H is a Hadamard matrix.
+
+    S_H · S_Hᵀ = 4·I₄.  The rows of S_H are pairwise orthogonal
+    with squared norm 4 — the defining property of a 4×4 Hadamard matrix. -/
+theorem G.row_orthogonality (k l : Fin 4) :
+    G.S k 0 * G.S l 0 + G.S k 1 * G.S l 1 +
+    G.S k 2 * G.S l 2 + G.S k 3 * G.S l 3 =
+    if k = l then 4 else 0 := by sorry
+
+/-- **[L1]. Column orthogonality** — S_Hᵀ · S_H = 4·I₄. -/
+lemma G.col_orthogonality (i j : Fin 4) :
+    G.S 0 i * G.S 0 j + G.S 1 i * G.S 1 j +
+    G.S 2 i * G.S 2 j + G.S 3 i * G.S 3 j =
+    if i = j then 4 else 0 := by sorry
+
+-- ─── T2. Column group ───────────────────────────────────────────
+
+/-- **Theorem 2 [T2]. Column group.**
+
+    Under componentwise (Hadamard) multiplication, the columns of S_H
+    form a group isomorphic to V₄ = Z₂ × Z₂.  The group structure
+    is **intrinsic** to the matrix — it is not imposed. -/
+theorem G.column_group :
+    ∀ (l i j : Fin 4), G.S l i * G.S l j = G.S l (G.V4 i j) := by sorry
+
+-- ─── T3. Chirality ──────────────────────────────────────────────
+
+/-- **Theorem 3 [T3]. Chirality.**
+
+    S_H is NOT symmetric: S_H[1,2] = +1 ≠ −1 = S_H[2,1].
+    This asymmetry has combinatorial content — its restriction
+    to {1,2,3} recovers the Levi-Civita tensor (see L2). -/
+theorem G.chirality : G.S 1 2 ≠ G.S 2 1 := by sorry
+
+/-- **[L2]. Levi-Civita** — the antisymmetric part of S_H|_{1,2,3} is 2·ε. -/
+lemma G.levi_civita :
+    G.twoA 1 2 = 2 ∧ G.twoA 2 3 = 2 ∧ G.twoA 3 1 = 2 := by sorry
+
+/-- **[L3]. det(S_H) = −16.** Negative because S_H is not symmetric. -/
+lemma G.det_SH :
+    G.S 0 0 * (G.S 1 1 * (G.S 2 2 * G.S 3 3 - G.S 2 3 * G.S 3 2) -
+               G.S 1 2 * (G.S 2 1 * G.S 3 3 - G.S 2 3 * G.S 3 1) +
+               G.S 1 3 * (G.S 2 1 * G.S 3 2 - G.S 2 2 * G.S 3 1)) -
+    G.S 0 1 * (G.S 1 0 * (G.S 2 2 * G.S 3 3 - G.S 2 3 * G.S 3 2) -
+               G.S 1 2 * (G.S 2 0 * G.S 3 3 - G.S 2 3 * G.S 3 0) +
+               G.S 1 3 * (G.S 2 0 * G.S 3 2 - G.S 2 2 * G.S 3 0)) +
+    G.S 0 2 * (G.S 1 0 * (G.S 2 1 * G.S 3 3 - G.S 2 3 * G.S 3 1) -
+               G.S 1 1 * (G.S 2 0 * G.S 3 3 - G.S 2 3 * G.S 3 0) +
+               G.S 1 3 * (G.S 2 0 * G.S 3 1 - G.S 2 1 * G.S 3 0)) -
+    G.S 0 3 * (G.S 1 0 * (G.S 2 1 * G.S 3 2 - G.S 2 2 * G.S 3 1) -
+               G.S 1 1 * (G.S 2 0 * G.S 3 2 - G.S 2 2 * G.S 3 0) +
+               G.S 1 2 * (G.S 2 0 * G.S 3 1 - G.S 2 1 * G.S 3 0))
+    = -16 := by sorry
+
+
+-- ═══════════════════════════════════════════════════════════════════
+--
+--   CHAPTER 2 : SPECTRAL ALGEBRA
+--
+--   Polynomial identities over any commutative ring R.
+--
+-- ═══════════════════════════════════════════════════════════════════
+
+-- ─── T4. Spectral factorization ─────────────────────────────────
+
+/-- **Theorem 4 [T4]. Spectral factorization.**
+
+    For each algebra A_k (k = 0,1,2,3), the characteristic polynomial
+    of the left-multiplication matrix factors as:
+
+      det(μI − L_v^(k)) = (μ² − 2v₀μ + ĥ₀) · (μ² − 2v₀μ + ĥ_k)
+
+    For k = 0 (quaternions), the two factors are identical.
+    For k = 1,2,3 (split algebras), they differ — the spectral split
+    `ĥ₀ vs ĥ_k` is the organizing structure of the Genos. -/
+theorem G.spectral_factorization (v₀ v₁ v₂ v₃ μ : R) :
+    G.charDet₀ v₀ v₁ v₂ v₃ μ =
+    (μ^2 - 2*v₀*μ + G.h₀ v₀ v₁ v₂ v₃) * (μ^2 - 2*v₀*μ + G.h₀ v₀ v₁ v₂ v₃) ∧
+    G.charDet₁ v₀ v₁ v₂ v₃ μ =
+    (μ^2 - 2*v₀*μ + G.h₀ v₀ v₁ v₂ v₃) * (μ^2 - 2*v₀*μ + G.h₁ v₀ v₁ v₂ v₃) ∧
+    G.charDet₂ v₀ v₁ v₂ v₃ μ =
+    (μ^2 - 2*v₀*μ + G.h₀ v₀ v₁ v₂ v₃) * (μ^2 - 2*v₀*μ + G.h₂ v₀ v₁ v₂ v₃) ∧
+    G.charDet₃ v₀ v₁ v₂ v₃ μ =
+    (μ^2 - 2*v₀*μ + G.h₀ v₀ v₁ v₂ v₃) * (μ^2 - 2*v₀*μ + G.h₃ v₀ v₁ v₂ v₃)
+    := by sorry
+
+/-- **[L4]. Walsh sum** — ĥ₀+ĥ₁+ĥ₂+ĥ₃ = 4v₀².
+    The all-plus row of S_H dominates the sum. -/
+lemma G.walsh_sum (v₀ v₁ v₂ v₃ : R) :
+    G.h₀ v₀ v₁ v₂ v₃ + G.h₁ v₀ v₁ v₂ v₃ +
+    G.h₂ v₀ v₁ v₂ v₃ + G.h₃ v₀ v₁ v₂ v₃ =
+    4 * v₀ ^ 2 := by sorry
+
+/-- **[L5]. Signature** — ĥ₁+ĥ₂+ĥ₃−ĥ₀ = 2(v₀²−v₁²−v₂²−v₃²).
+    A quadratic form of signature (1,3) emerges from S_H. -/
+lemma G.signature (v₀ v₁ v₂ v₃ : R) :
+    G.h₁ v₀ v₁ v₂ v₃ + G.h₂ v₀ v₁ v₂ v₃ +
+    G.h₃ v₀ v₁ v₂ v₃ - G.h₀ v₀ v₁ v₂ v₃ =
     2 * (v₀ ^ 2 - v₁ ^ 2 - v₂ ^ 2 - v₃ ^ 2) := by sorry
 
-/-- **[8/12] Decomposition identity** — the spectral gap is a perfect square.
+/-- **[L6]. Parseval** — Σ ĥ_k² = 4·Σ v_j⁴.  The spectral encoding
+    is isometric (preserves the ℓ⁴ norm up to factor 4). -/
+lemma G.parseval (v₀ v₁ v₂ v₃ : R) :
+    (G.h₀ v₀ v₁ v₂ v₃)^2 + (G.h₁ v₀ v₁ v₂ v₃)^2 +
+    (G.h₂ v₀ v₁ v₂ v₃)^2 + (G.h₃ v₀ v₁ v₂ v₃)^2 =
+    4 * (v₀^4 + v₁^4 + v₂^4 + v₃^4) := by sorry
 
-    **Proved.** `ĥ₁ − η = 2v₂²`,  `ĥ₂ − η = 2v₃²`,  `ĥ₃ − η = 2v₁²`
-    where `η = v₀²−v₁²−v₂²−v₃²`. Each split spectral form sits exactly
-    one **perfect square** above the signature invariant.
+/-- **[L7]. Column sum** — column j=0 sums to 4; columns j≥1 sum to 0. -/
+lemma G.column_sum (j : Fin 4) :
+    G.S 0 j + G.S 1 j + G.S 2 j + G.S 3 j =
+    if j = 0 then 4 else 0 := by sorry
 
-    **Structure.** The cyclic permutation `τ: 1↦2, 2↦3, 3↦1` reflects
-    the asymmetry of S_H (the fact that `S_H ≠ S_Hᵀ`).
+/-- **[L8]. Decomposition** — ĥ_k − η = 2v_{τ(k)}² where τ: 1→2, 2→3, 3→1.
+    Each spectral form sits one perfect square above the
+    signature invariant η = v₀²−v₁²−v₂²−v₃². -/
+lemma G.decomposition (v₀ v₁ v₂ v₃ : R) :
+    G.h₁ v₀ v₁ v₂ v₃ - (v₀^2 - v₁^2 - v₂^2 - v₃^2) = 2 * v₂ ^ 2 ∧
+    G.h₂ v₀ v₁ v₂ v₃ - (v₀^2 - v₁^2 - v₂^2 - v₃^2) = 2 * v₃ ^ 2 ∧
+    G.h₃ v₀ v₁ v₂ v₃ - (v₀^2 - v₁^2 - v₂^2 - v₃^2) = 2 * v₁ ^ 2 := by sorry
 
-    **Consequence (over ordered rings).** Since `2v² ≥ 0`, we get
-    `ĥ_k ≥ η` — a spectral bound. This is proved as the corollary
-    `spectral_floor_ge`. -/
-theorem Genos.spectral_floor (v₀ v₁ v₂ v₃ : R) :
-    Genos.h₁ v₀ v₁ v₂ v₃ - (v₀ ^ 2 - v₁ ^ 2 - v₂ ^ 2 - v₃ ^ 2) = 2 * v₂ ^ 2 ∧
-    Genos.h₂ v₀ v₁ v₂ v₃ - (v₀ ^ 2 - v₁ ^ 2 - v₂ ^ 2 - v₃ ^ 2) = 2 * v₃ ^ 2 ∧
-    Genos.h₃ v₀ v₁ v₂ v₃ - (v₀ ^ 2 - v₁ ^ 2 - v₂ ^ 2 - v₃ ^ 2) = 2 * v₁ ^ 2 := by sorry
+-- ─── T5. Euler's four-square identity ───────────────────────────
 
--- ═══════════════════════════════════════════════════════════════════
--- ACT IV: THE DICHOTOMY (Theorems 9–10)
--- ℍ is the ONLY associative algebra among the four. The other three
--- fail associativity. This is not an accident — it is the structural
--- signature of the Genos: group algebra (ℍ) vs quasigroup algebras.
--- ═══════════════════════════════════════════════════════════════════
+/-- **Theorem 5 [T5]. Euler's four-square identity** (1748).
 
-/-- **[9/12] Quaternion associativity** — ℍ is associative.
+    The quaternion norm is multiplicative: ‖u·w‖² = ‖u‖²·‖w‖².
+    This is a 16-term polynomial identity, a consequence of the
+    spectral factorization for A₀ = ℍ. -/
+theorem G.euler_four_square (u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃ : R) :
+    (G.qmul₀ u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃) ^ 2 +
+    (G.qmul₁ u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃) ^ 2 +
+    (G.qmul₂ u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃) ^ 2 +
+    (G.qmul₃ u₀ u₁ u₂ u₃ w₀ w₁ w₂ w₃) ^ 2 =
+    (u₀^2 + u₁^2 + u₂^2 + u₃^2) *
+    (w₀^2 + w₁^2 + w₂^2 + w₃^2) := by sorry
 
-    **Proved.** `(a·b)·c = a·(b·c)` for all `a,b,c ∈ R⁴`, component
-    by component. This is a 12-variable polynomial identity.
+-- ─── T6. Quaternion associativity ───────────────────────────────
 
-    **Why.** L₀ is the Cayley table of the **group** V₄. The other
-    three Latin squares are quasigroup tables (not groups), so their
-    algebras fail associativity — as the next theorem witnesses. -/
-theorem Genos.qmul_assoc (a₀ a₁ a₂ a₃ b₀ b₁ b₂ b₃ c₀ c₁ c₂ c₃ : R) :
-    let ab₀ := Genos.qmul₀ a₀ a₁ a₂ a₃ b₀ b₁ b₂ b₃
-    let ab₁ := Genos.qmul₁ a₀ a₁ a₂ a₃ b₀ b₁ b₂ b₃
-    let ab₂ := Genos.qmul₂ a₀ a₁ a₂ a₃ b₀ b₁ b₂ b₃
-    let ab₃ := Genos.qmul₃ a₀ a₁ a₂ a₃ b₀ b₁ b₂ b₃
-    let bc₀ := Genos.qmul₀ b₀ b₁ b₂ b₃ c₀ c₁ c₂ c₃
-    let bc₁ := Genos.qmul₁ b₀ b₁ b₂ b₃ c₀ c₁ c₂ c₃
-    let bc₂ := Genos.qmul₂ b₀ b₁ b₂ b₃ c₀ c₁ c₂ c₃
-    let bc₃ := Genos.qmul₃ b₀ b₁ b₂ b₃ c₀ c₁ c₂ c₃
-    Genos.qmul₀ ab₀ ab₁ ab₂ ab₃ c₀ c₁ c₂ c₃ =
-    Genos.qmul₀ a₀ a₁ a₂ a₃ bc₀ bc₁ bc₂ bc₃ ∧
-    Genos.qmul₁ ab₀ ab₁ ab₂ ab₃ c₀ c₁ c₂ c₃ =
-    Genos.qmul₁ a₀ a₁ a₂ a₃ bc₀ bc₁ bc₂ bc₃ ∧
-    Genos.qmul₂ ab₀ ab₁ ab₂ ab₃ c₀ c₁ c₂ c₃ =
-    Genos.qmul₂ a₀ a₁ a₂ a₃ bc₀ bc₁ bc₂ bc₃ ∧
-    Genos.qmul₃ ab₀ ab₁ ab₂ ab₃ c₀ c₁ c₂ c₃ =
-    Genos.qmul₃ a₀ a₁ a₂ a₃ bc₀ bc₁ bc₂ bc₃ := by sorry
+/-- **Theorem 6 [T6]. Quaternion associativity.**
 
-/-- **[10/12] Non-associativity witness** — A₁ is not associative.
+    A₀ (built from L₀, the Cayley table of V₄) is associative:
+    (a·b)·c = a·(b·c) for all a,b,c ∈ R⁴.  This is a 12-variable
+    polynomial identity identifying A₀ with ℍ. -/
+theorem G.quaternion_associativity (a₀ a₁ a₂ a₃ b₀ b₁ b₂ b₃ c₀ c₁ c₂ c₃ : R) :
+    let ab₀ := G.qmul₀ a₀ a₁ a₂ a₃ b₀ b₁ b₂ b₃
+    let ab₁ := G.qmul₁ a₀ a₁ a₂ a₃ b₀ b₁ b₂ b₃
+    let ab₂ := G.qmul₂ a₀ a₁ a₂ a₃ b₀ b₁ b₂ b₃
+    let ab₃ := G.qmul₃ a₀ a₁ a₂ a₃ b₀ b₁ b₂ b₃
+    let bc₀ := G.qmul₀ b₀ b₁ b₂ b₃ c₀ c₁ c₂ c₃
+    let bc₁ := G.qmul₁ b₀ b₁ b₂ b₃ c₀ c₁ c₂ c₃
+    let bc₂ := G.qmul₂ b₀ b₁ b₂ b₃ c₀ c₁ c₂ c₃
+    let bc₃ := G.qmul₃ b₀ b₁ b₂ b₃ c₀ c₁ c₂ c₃
+    G.qmul₀ ab₀ ab₁ ab₂ ab₃ c₀ c₁ c₂ c₃ =
+    G.qmul₀ a₀ a₁ a₂ a₃ bc₀ bc₁ bc₂ bc₃ ∧
+    G.qmul₁ ab₀ ab₁ ab₂ ab₃ c₀ c₁ c₂ c₃ =
+    G.qmul₁ a₀ a₁ a₂ a₃ bc₀ bc₁ bc₂ bc₃ ∧
+    G.qmul₂ ab₀ ab₁ ab₂ ab₃ c₀ c₁ c₂ c₃ =
+    G.qmul₂ a₀ a₁ a₂ a₃ bc₀ bc₁ bc₂ bc₃ ∧
+    G.qmul₃ ab₀ ab₁ ab₂ ab₃ c₀ c₁ c₂ c₃ =
+    G.qmul₃ a₀ a₁ a₂ a₃ bc₀ bc₁ bc₂ bc₃ := by sorry
 
-    **Proved.** `((e₁★e₃)★e₂)₂ − (e₁★(e₃★e₂))₂ = 2`.
-    One counterexample (the basis triple `e₁, e₃, e₂`) suffices.
-    The defect equals 2, so this witnesses non-associativity in any
-    ring where `char R ≠ 2`.
+/-- **[L9]. Non-associativity witness** — A₁ is NOT associative.
 
-    **Structure.** The split algebras pay for their richer spectrum
-    (`ĥ₀ ≠ ĥ_k`) with the loss of associativity. The dichotomy
-    group-vs-quasigroup is the structural signature of the Genos. -/
-theorem Genos.A1_nonassoc_witness :
-    Genos.A1mul₂
-      (Genos.A1mul₀ 0 1 0 0 0 0 0 1) (Genos.A1mul₁ 0 1 0 0 0 0 0 1)
-      (Genos.A1mul₂ 0 1 0 0 0 0 0 1) (Genos.A1mul₃ 0 1 0 0 0 0 0 1)
+    (e₁★(e₃★e₂))₂ − ((e₁★e₃)★e₂)₂ = 2.
+    One counterexample suffices. The defect 2 witnesses
+    non-associativity in any ring with char R ≠ 2. -/
+lemma G.nonassoc_witness :
+    G.A1mul₂ 0 1 0 0
+      (G.A1mul₀ 0 0 0 1 0 0 1 0) (G.A1mul₁ 0 0 0 1 0 0 1 0)
+      (G.A1mul₂ 0 0 0 1 0 0 1 0) (G.A1mul₃ 0 0 0 1 0 0 1 0)
+    - G.A1mul₂
+      (G.A1mul₀ 0 1 0 0 0 0 0 1) (G.A1mul₁ 0 1 0 0 0 0 0 1)
+      (G.A1mul₂ 0 1 0 0 0 0 0 1) (G.A1mul₃ 0 1 0 0 0 0 0 1)
       0 0 1 0
-    - Genos.A1mul₂ 0 1 0 0
-      (Genos.A1mul₀ 0 0 0 1 0 0 1 0) (Genos.A1mul₁ 0 0 0 1 0 0 1 0)
-      (Genos.A1mul₂ 0 0 0 1 0 0 1 0) (Genos.A1mul₃ 0 0 0 1 0 0 1 0)
     = (2 : R) := by sorry
 
+/-- **[L10]. Hamilton's relation** (1843): i²=j²=k²=−1 in A₀. -/
+lemma G.hamilton_ijk :
+    G.qmul₀ (0:R) 1 0 0 0 1 0 0 = (-1 : R) ∧
+    G.qmul₀ (0:R) 0 1 0 0 0 1 0 = (-1 : R) ∧
+    G.qmul₀ (0:R) 0 0 1 0 0 0 1 = (-1 : R) := by sorry
+
+
 -- ═══════════════════════════════════════════════════════════════════
--- ACT V: THE BRIDGE (Theorems 11–12)
--- The spectral machine connects forward (Cayley-Hamilton: computation)
--- and backward (Hamilton, 1843: the birth of quaternions).
+--
+--   CHAPTER 3 : THE VACUUM QUINTIC
+--
+--   Polynomial arithmetic.
+--
 -- ═══════════════════════════════════════════════════════════════════
 
-/-- **[11/12] Cayley-Hamilton for A₁** — the machine is computable.
+-- ─── T7. Vacuum factorization ───────────────────────────────────
 
-    **Proved.** `v⁴ − 4v₀·v³ + (ĥ₀+ĥ₁+4v₀²)·v² − 2v₀(ĥ₀+ĥ₁)·v + ĥ₀·ĥ₁·e₀ = 0`.
-    Every element of A₁ satisfies its own characteristic equation,
-    component by component (4-way conjunction).
+/-- **Theorem 7 [T7]. Vacuum factorization.**
 
-    **Consequence.** This reduces all powers `vⁿ` to linear combinations
-    of `{1, v, v², v³}`, enabling O(log n) exponentiation. The
-    coefficients are exactly the spectral forms from Act I. Without
-    this theorem, the factorization is a curiosity; with it, the
-    machine becomes an **algorithm**. -/
-theorem Genos.cayley_hamilton_A1 (v₀ v₁ v₂ v₃ : R) :
-    let v2₀ := Genos.A1mul₀ v₀ v₁ v₂ v₃ v₀ v₁ v₂ v₃
-    let v2₁ := Genos.A1mul₁ v₀ v₁ v₂ v₃ v₀ v₁ v₂ v₃
-    let v2₂ := Genos.A1mul₂ v₀ v₁ v₂ v₃ v₀ v₁ v₂ v₃
-    let v2₃ := Genos.A1mul₃ v₀ v₁ v₂ v₃ v₀ v₁ v₂ v₃
-    let v3₀ := Genos.A1mul₀ v2₀ v2₁ v2₂ v2₃ v₀ v₁ v₂ v₃
-    let v3₁ := Genos.A1mul₁ v2₀ v2₁ v2₂ v2₃ v₀ v₁ v₂ v₃
-    let v3₂ := Genos.A1mul₂ v2₀ v2₁ v2₂ v2₃ v₀ v₁ v₂ v₃
-    let v3₃ := Genos.A1mul₃ v2₀ v2₁ v2₂ v2₃ v₀ v₁ v₂ v₃
-    let v4₀ := Genos.A1mul₀ v3₀ v3₁ v3₂ v3₃ v₀ v₁ v₂ v₃
-    let v4₁ := Genos.A1mul₁ v3₀ v3₁ v3₂ v3₃ v₀ v₁ v₂ v₃
-    let v4₂ := Genos.A1mul₂ v3₀ v3₁ v3₂ v3₃ v₀ v₁ v₂ v₃
-    let v4₃ := Genos.A1mul₃ v3₀ v3₁ v3₂ v3₃ v₀ v₁ v₂ v₃
-    let c₃ := 4 * v₀
-    let c₂ := Genos.h₀ v₀ v₁ v₂ v₃ + Genos.h₁ v₀ v₁ v₂ v₃ + 4 * v₀ ^ 2
-    let c₁ := 2 * v₀ * (Genos.h₀ v₀ v₁ v₂ v₃ + Genos.h₁ v₀ v₁ v₂ v₃)
-    let c₀ := Genos.h₀ v₀ v₁ v₂ v₃ * Genos.h₁ v₀ v₁ v₂ v₃
-    v4₀ - c₃ * v3₀ + c₂ * v2₀ - c₁ * v₀ + c₀ = 0 ∧
-    v4₁ - c₃ * v3₁ + c₂ * v2₁ - c₁ * v₁ = 0 ∧
-    v4₂ - c₃ * v3₂ + c₂ * v2₂ - c₁ * v₂ = 0 ∧
-    v4₃ - c₃ * v3₃ + c₂ * v2₃ - c₁ * v₃ = 0 := by sorry
+    On the symmetric locus (b = c = √((1−a²)/2)), the stationarity
+    equation of the spectral action factors as:
+      2(u−1)(3u−1)²·P(u) = [degree-8 polynomial in u]
+    where u = a² and P is the irreducible quintic. -/
+theorem G.vacuum_factorization (u : R) :
+    2 * (u - 1) * (3 * u - 1) ^ 2 * G.P u =
+    486 * u^8 - 3204 * u^7 + 8076 * u^6 - 10004 * u^5
+    + 7032 * u^4 - 3084 * u^3 + 788 * u^2 - 92 * u + 2 := by sorry
 
-/-- **[12/12] Hamilton's relation** (1843): `i² = j² = k² = −1`.
+/-- **[L11]. P(0) = −1.** The product of the five roots is 1/27. -/
+lemma G.quintic_P0 : G.P (0 : ℤ) = -1 := by sorry
 
-    **Proved.** The three basis-element squares equal `−1` in our
-    multiplication table, confirming that A₀ is Hamilton's ℍ.
+/-- **[L12]. 3⁵·P(1/3) = 1536 ≠ 0.** The democratic point u=1/3
+    (equal squared components) is NOT a vacuum — the quintic
+    breaks this symmetry. -/
+lemma G.quintic_not_democratic :
+    27 * (1 : ℤ)^5 - 133 * (1 : ℤ)^4 * 3 + 206 * (1 : ℤ)^3 * 9
+    - 106 * (1 : ℤ)^2 * 27 + 39 * (1 : ℤ) * 81 - 243 = 1536 := by sorry
 
-    **Why it closes the circle.** From Latin squares (combinatorics)
-    through spectral forms (harmonic analysis) and the Minkowski form
-    (algebra) back to the quaternions (Hamilton, 1843). -/
-theorem Genos.hamilton_ijk :
-    Genos.qmul₀ (0:R) 1 0 0 0 1 0 0 = (-1 : R) ∧
-    Genos.qmul₀ (0:R) 0 1 0 0 0 1 0 = (-1 : R) ∧
-    Genos.qmul₀ (0:R) 0 0 1 0 0 0 1 = (-1 : R) := by sorry
-
-end -- public section (12 core theorems, generic CommRing R)
+end -- close public section (7 theorems + 12 lemmas)
